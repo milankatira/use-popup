@@ -49,6 +49,7 @@ model Popup {
   interactions    Interaction[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+  imageUrl String?
 
   @@index([websiteId])
   @@index([userId])

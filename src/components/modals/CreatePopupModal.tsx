@@ -25,6 +25,10 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Slider } from "@/components/ui/slider"
 
+import { FileUploaderRegular } from '@uploadcare/react-uploader/next'
+import '@uploadcare/react-uploader/core.css'
+import Image from 'next/image'
+
 interface CreatePopupModalProps {
   isOpen: boolean
   onClose: () => void
@@ -40,6 +44,8 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
   const [messageInterval, setMessageInterval] = useState(1000)
   const [hideAfter, setHideAfter] = useState(20000)
   const queryClient = useQueryClient()
+  const [imageUrl, setImageUrl] = useState('')
+  console.log(imageUrl,"imageUrl")
 
   const { mutate: createPopupMutation, isPending } = useMutation({
     mutationFn: createPopup,
@@ -66,6 +72,7 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
     setStartDelay(500)
     setMessageInterval(1000)
     setHideAfter(20000)
+    setImageUrl('')
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -80,6 +87,7 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
       messageInterval,
       hideAfter,
       websiteId,
+      imageUrl,
     })
   }
 
@@ -171,6 +179,39 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
                 step={1000}
               />
               <p className="text-sm text-muted-foreground">{hideAfter}ms</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Popup Image</Label>
+            <div className="border rounded-lg p-4">
+              {imageUrl && (
+                <div className="mb-4">
+                  <div className="relative h-[200px] w-full mb-4">
+                    <Image
+                      src={imageUrl}
+                      alt="Uploaded preview"
+                      // fill
+                      // sizes="(max-width: 768px) 100vw, 500px"
+                      // priority
+                      width={200}
+                      height={200}
+                      className="object-cover rounded-lg"
+                    />
+                  </div>
+                </div>
+              )}
+              <FileUploaderRegular
+                sourceList="local, camera, gdrive, url"
+                cameraModes="photo"
+                classNameUploader="uc-light uc-gray"
+                pubkey="3d53840b5977e8c576db"
+                onChange={(info) => {
+                  if (info?.isSuccess && info.successEntries?.[0]?.cdnUrl) {
+                    const cdnUrl = info.successEntries[0].cdnUrl
+                    setImageUrl(cdnUrl)
+                  }
+                }}
+              />
             </div>
           </div>
           <div className="flex justify-end space-x-2">

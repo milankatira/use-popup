@@ -58,7 +58,6 @@ export async function getWebsites() {
         }
 
 
-        console.log(user,"user")
         const websites = await prisma.website.findMany({
             where: {
                 userId: user.id,
