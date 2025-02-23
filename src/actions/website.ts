@@ -6,34 +6,49 @@ import { revalidatePath } from 'next/cache';
 interface WebsiteData {
     name: string;
     domain: string;
+    startDelay: number;
+    messageInterval: number;
+    hideAfter: number;
 }
 
 export async function createWebsite(data: WebsiteData) {
     try {
+        console.log(data, 'data');
+
         const auth = await currentUser();
         if (!auth) {
             throw new Error('Unauthorized');
         }
+        console.log(auth.id, 'data1');
 
         const user = await prisma.user.findUnique({
             where: { externalId: auth.id },
         });
 
-        if (!user) {
+        if (!user || !user.id) {
             throw new Error('User not found');
         }
+
+        console.log(data, 'data');
 
         const website = await prisma.website.create({
             data: {
                 name: data.name,
                 domain: data.domain,
-                userId: user.id,
+                startDelay: data.startDelay || 1200,
+                messageInterval: data.messageInterval || 2000,
+                hideAfter: data.hideAfter || 26000,
+                user: {
+                    connect: {
+                        id: user.id,
+                    },
+                },
             },
         });
 
         revalidatePath('/dashboard');
-
         return { success: true, data: website };
+
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error('Error creating website:', error);
@@ -47,16 +62,25 @@ export async function createWebsite(data: WebsiteData) {
 export async function getWebsites() {
     try {
         const auth = await currentUser();
-        if (!auth) return;
+        if (!auth) {
+            return { success: false, error: 'Unauthorized' };
+        }
 
-        const user = await prisma.user.findUnique({
+        let user = await prisma.user.findUnique({
             where: { externalId: auth.id },
         });
 
         if (!user) {
-            throw new Error('User not found');
+            // Create user if doesn't exist
+            user = await prisma.user.create({
+                data: {
+                    externalId: auth.id,
+                    email: auth.emailAddresses[0]?.emailAddress,
+                    name: `${auth.firstName} ${auth.lastName}`,
+                    imageUrl: auth.imageUrl,
+                },
+            });
         }
-
 
         const websites = await prisma.website.findMany({
             where: {
@@ -75,10 +99,10 @@ export async function getWebsites() {
             },
         });
 
-        return websites;
+        return { success: true, data: websites };
     } catch (error) {
         console.error('Error fetching websites:', error);
-        return [];
+        return { success: false, error: 'Failed to fetch websites' };
     }
 }
 

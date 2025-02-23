@@ -20,36 +20,36 @@ model User {
 }
 
 model Website {
-  id           String        @id @default(auto()) @map("_id") @db.ObjectId
-  domain       String        @unique
-  name         String
-  icon         String?
-  userId       String        @db.ObjectId
-  user         User          @relation(fields: [userId], references: [id])
-  popups       Popup[]
-  visitorStats VisitorStat[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  domain          String        @unique
+  name            String
+  icon            String?
+  startDelay      Int           @default(1200) // Added default popup delay
+  messageInterval Int           @default(2000) // Added default message interval
+  hideAfter       Int           @default(26000) // Added default hide timing
+  userId          String        @db.ObjectId
+  user            User          @relation(fields: [userId], references: [id])
+  popups          Popup[]
+  visitorStats    VisitorStat[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 }
 
 model Popup {
-  id              String        @id @default(auto()) @map("_id") @db.ObjectId
-  title           String
-  content         String
-  description     String?       // Added description field
-  type            PopupType     @default(NOTIFICATION)
-  status          Status        @default(ACTIVE)
-  startDelay      Int           @default(500)
-  messageInterval Int           @default(1000)
-  hideAfter       Int           @default(20000)
-  websiteId       String        @db.ObjectId
-  userId          String        @db.ObjectId
-  website         Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  interactions    Interaction[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  imageUrl String?
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  content      String
+  description  String?
+  type         PopupType     @default(NOTIFICATION)
+  status       Status        @default(ACTIVE)
+  websiteId    String        @db.ObjectId
+  userId       String        @db.ObjectId
+  website      Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interactions Interaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  imageUrl     String?
 
   @@index([websiteId])
   @@index([userId])

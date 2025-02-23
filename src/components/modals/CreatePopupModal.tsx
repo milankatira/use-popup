@@ -23,8 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { Slider } from "@/components/ui/slider"
-
 import { FileUploaderRegular } from '@uploadcare/react-uploader/next'
 import '@uploadcare/react-uploader/core.css'
 import Image from 'next/image'
@@ -40,12 +38,8 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
   const [description, setDescription] = useState('')
   const [type, setType] = useState<PopupType>('NOTIFICATION')
   const [content, setContent] = useState('')
-  const [startDelay, setStartDelay] = useState(500)
-  const [messageInterval, setMessageInterval] = useState(1000)
-  const [hideAfter, setHideAfter] = useState(20000)
-  const queryClient = useQueryClient()
   const [imageUrl, setImageUrl] = useState('')
-  console.log(imageUrl,"imageUrl")
+  const queryClient = useQueryClient()
 
   const { mutate: createPopupMutation, isPending } = useMutation({
     mutationFn: createPopup,
@@ -69,9 +63,6 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
     setDescription('')
     setType('NOTIFICATION')
     setContent('')
-    setStartDelay(500)
-    setMessageInterval(1000)
-    setHideAfter(20000)
     setImageUrl('')
   }
 
@@ -83,9 +74,6 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
       description,
       type,
       status: 'ACTIVE' as Status,
-      startDelay,
-      messageInterval,
-      hideAfter,
       websiteId,
       imageUrl,
     })
@@ -146,55 +134,17 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
               rows={4}
             />
           </div>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Start Delay (ms)</Label>
-              <Slider
-                value={[startDelay]}
-                onValueChange={([value]) => setStartDelay(value)}
-                min={0}
-                max={5000}
-                step={100}
-              />
-              <p className="text-sm text-muted-foreground">{startDelay}ms</p>
-            </div>
-            <div className="space-y-2">
-              <Label>Message Interval (ms)</Label>
-              <Slider
-                value={[messageInterval]}
-                onValueChange={([value]) => setMessageInterval(value)}
-                min={500}
-                max={5000}
-                step={100}
-              />
-              <p className="text-sm text-muted-foreground">{messageInterval}ms</p>
-            </div>
-            <div className="space-y-2">
-              <Label>Hide After (ms)</Label>
-              <Slider
-                value={[hideAfter]}
-                onValueChange={([value]) => setHideAfter(value)}
-                min={1000}
-                max={60000}
-                step={1000}
-              />
-              <p className="text-sm text-muted-foreground">{hideAfter}ms</p>
-            </div>
-          </div>
           <div className="space-y-2">
             <Label>Popup Image</Label>
             <div className="border rounded-lg p-4">
               {imageUrl && (
                 <div className="mb-4">
-                  <div className="relative h-[200px] w-full mb-4">
+                  <div className="relative h-[200px] w-full">
                     <Image
                       src={imageUrl}
                       alt="Uploaded preview"
-                      // fill
-                      // sizes="(max-width: 768px) 100vw, 500px"
-                      // priority
-                      width={200}
-                      height={200}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 500px"
                       className="object-cover rounded-lg"
                     />
                   </div>

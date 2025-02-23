@@ -52,9 +52,6 @@ export async function createPopup(data: PopupData) {
                 content: data.content,
                 type: data.type,
                 status: data.status,
-                startDelay: data.startDelay || 500,
-                messageInterval: data.messageInterval || 1000,
-                hideAfter: data.hideAfter || 20000,
                 imageUrl: data.imageUrl,
                 website: {
                     connect: {

@@ -15,10 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { formatDistanceToNow } from 'date-fns'
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd'
-import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { Popup } from '@prisma/client'
+import { Popup, PopupType, Status } from '@prisma/client'
 import { updatePopup, deletePopup } from '@/actions/popup'
 import { toast } from 'sonner'
 import {
@@ -39,6 +38,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { FileUploaderRegular } from '@uploadcare/react-uploader/next'
+import '@uploadcare/react-uploader/core.css'
 
 interface PopupWithRelations extends Popup {
   interactions?: any[];
@@ -173,15 +174,15 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
                       <Card className="hover:shadow-lg">
                         <CardContent className="p-0">
                           <div className="grid md:grid-cols-4 gap-4">
-                            <div className="relative h-[200px] md:h-full bg-muted rounded-l-lg overflow-hidden">
+                            <div className="relative h-full bg-muted rounded-l-lg overflow-hidden">
                               {popup.imageUrl ? (
-                                <Image
-                                  src={popup.imageUrl}
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={popup?.imageUrl}
                                   alt={popup.title}
-                                  fill
-                                  className="object-cover"
+                                  className='w-20 h-20 object-fill'
                                 />
-                              ) : (
+                                      ) : (
                                 <div className="flex items-center justify-center h-full">
                                   <ImageIcon className="h-12 w-12 text-muted-foreground/50" />
                                 </div>
@@ -263,61 +264,113 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
               data: {
                 title: formData.get('title') as string,
                 content: formData.get('content') as string,
-                type: formData.get('type') as 'NOTIFICATION' | 'ALERT' | 'REMINDER' | 'ANALYTICS' | 'CUSTOM',
-                status: formData.get('status') as 'ACTIVE' | 'INACTIVE' | 'SCHEDULED' | 'ARCHIVED',
+                description: formData.get('description') as string,
+                type: formData.get('type') as PopupType,
+                status: formData.get('status') as Status,
+                imageUrl: formData.get('imageUrl') as string,
               }
             })
           }} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                name="title"
-                defaultValue={editingPopup?.title}
-                placeholder="Enter popup title"
-                required
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 col-span-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  name="title"
+                  defaultValue={editingPopup?.title}
+                  placeholder="Enter popup title"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2 col-span-2">
+                <Label htmlFor="description">Description</Label>
+                <Input
+                  id="description"
+                  name="description"
+                  defaultValue={editingPopup?.description || undefined}
+                  placeholder="Brief description of the popup"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="type">Popup Type</Label>
+                <Select name="type" defaultValue={editingPopup?.type}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select popup type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="NOTIFICATION">Notification</SelectItem>
+                    <SelectItem value="ALERT">Alert</SelectItem>
+                    <SelectItem value="REMINDER">Reminder</SelectItem>
+                    <SelectItem value="ANALYTICS">Analytics</SelectItem>
+                    <SelectItem value="CUSTOM">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="status">Status</Label>
+                <Select name="status" defaultValue={editingPopup?.status}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ACTIVE">Active</SelectItem>
+                    <SelectItem value="INACTIVE">Inactive</SelectItem>
+                    <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+                    <SelectItem value="ARCHIVED">Archived</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2 col-span-2">
+                <Label htmlFor="content">Content</Label>
+                <Textarea
+                  id="content"
+                  name="content"
+                  defaultValue={editingPopup?.content}
+                  placeholder="Enter popup content"
+                  required
+                  rows={4}
+                />
+              </div>
+
+
+              <div className="space-y-2 col-span-2 mt-4">
+                <Label>Popup Image</Label>
+                <div className="border rounded-lg p-4">
+                  {editingPopup?.imageUrl && (
+                    <div className="mb-4">
+                      <div className="relative h-[200px] w-full">
+                     {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                                  src={editingPopup?.imageUrl}
+                                  alt={editingPopup.title}
+                                  className='w-full h-full object-fill'
+                                />
+                      </div>
+                    </div>
+                  )}
+                  <input type="hidden" name="imageUrl" id="imageUrl" defaultValue={editingPopup?.imageUrl || undefined} />
+                  <FileUploaderRegular
+                    sourceList="local, camera, gdrive, url"
+                    cameraModes="photo"
+                    classNameUploader="uc-dark uc-gray mt-20"
+                    pubkey="3d53840b5977e8c576db"
+                    onChange={(info) => {
+                      if (info?.isSuccess && info.successEntries?.[0]?.cdnUrl) {
+                        const imageUrlInput = document.getElementById('imageUrl') as HTMLInputElement
+                        if (imageUrlInput) {
+                          imageUrlInput.value = info.successEntries[0].cdnUrl
+                        }
+                      }
+                    }}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="type">Popup Type</Label>
-              <Select name="type" defaultValue={editingPopup?.type}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select popup type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="NOTIFICATION">Notification</SelectItem>
-                  <SelectItem value="ALERT">Alert</SelectItem>
-                  <SelectItem value="REMINDER">Reminder</SelectItem>
-                  <SelectItem value="ANALYTICS">Analytics</SelectItem>
-                  <SelectItem value="CUSTOM">Custom</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="content">Content</Label>
-              <Textarea
-                id="content"
-                name="content"
-                defaultValue={editingPopup?.content}
-                placeholder="Enter popup content"
-                required
-                rows={4}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="status">Status</Label>
-              <Select name="status" defaultValue={editingPopup?.status}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ACTIVE">Active</SelectItem>
-                  <SelectItem value="INACTIVE">Inactive</SelectItem>
-                  <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-                  <SelectItem value="ARCHIVED">Archived</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setEditingPopup(null)}>
                 Cancel
