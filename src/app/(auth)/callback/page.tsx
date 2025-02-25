@@ -12,11 +12,11 @@ const CallbackPage = () => {
         createUser()
             .then(() => {
                 // Redirect to dashboard after successful user creation
-                router.push('/generator');
+                router.push('/dashboard');
             })
             .catch((error) => {
                 console.error("Error creating user:", error);
-                router.push('/generator');
+                router.push('/dashboard');
                 // Handle error (e.g., show a notification)
             });
     }, [router]); // Add router to dependency array

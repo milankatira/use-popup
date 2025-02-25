@@ -13,13 +13,11 @@ interface WebsiteData {
 
 export async function createWebsite(data: WebsiteData) {
     try {
-        console.log(data, 'data');
 
         const auth = await currentUser();
         if (!auth) {
             throw new Error('Unauthorized');
         }
-        console.log(auth.id, 'data1');
 
         const user = await prisma.user.findUnique({
             where: { externalId: auth.id },
@@ -29,7 +27,6 @@ export async function createWebsite(data: WebsiteData) {
             throw new Error('User not found');
         }
 
-        console.log(data, 'data');
 
         const website = await prisma.website.create({
             data: {
@@ -66,22 +63,14 @@ export async function getWebsites() {
             return { success: false, error: 'Unauthorized' };
         }
 
-        let user = await prisma.user.findUnique({
+
+        const user = await prisma.user.findUnique({
             where: { externalId: auth.id },
         });
 
         if (!user) {
-            // Create user if doesn't exist
-            user = await prisma.user.create({
-                data: {
-                    externalId: auth.id,
-                    email: auth.emailAddresses[0]?.emailAddress,
-                    name: `${auth.firstName} ${auth.lastName}`,
-                    imageUrl: auth.imageUrl,
-                },
-            });
+            return { success: false, error: 'Unauthorized' };
         }
-
         const websites = await prisma.website.findMany({
             where: {
                 userId: user.id,
@@ -89,16 +78,7 @@ export async function getWebsites() {
             orderBy: {
                 createdAt: 'desc',
             },
-            include: {
-                visitorStats: {
-                    take: 1,
-                    orderBy: {
-                        date: 'desc',
-                    },
-                },
-            },
         });
-
         return { success: true, data: websites };
     } catch (error) {
         console.error('Error fetching websites:', error);
@@ -154,12 +134,17 @@ export async function updateWebsite(id: string, data: Partial<WebsiteData>) {
         if (!user) {
             throw new Error('User not found');
         }
+
         const website = await prisma.website.update({
             where: {
                 id,
                 userId: user.id,
             },
-            data,
+            data: {
+                startDelay: data.startDelay !== undefined ? data.startDelay : undefined,
+                messageInterval: data.messageInterval !== undefined ? data.messageInterval : undefined,
+                hideAfter: data.hideAfter !== undefined ? data.hideAfter : undefined,
+            },
         });
 
         revalidatePath('/dashboard');

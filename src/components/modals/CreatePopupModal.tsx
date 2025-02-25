@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { createPopup } from '@/actions/popup'
-import { PopupType, Status } from '@prisma/client'
 import {
   Dialog,
   DialogContent,
@@ -15,13 +14,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useQueryClient, useMutation } from '@tanstack/react-query'
 import { toast } from "sonner"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { FileUploaderRegular } from '@uploadcare/react-uploader/next'
 import '@uploadcare/react-uploader/core.css'
@@ -33,49 +25,62 @@ interface CreatePopupModalProps {
   websiteId: string
 }
 
+interface PopupInput {
+  title: string
+  description?: string
+  imageUrl?: string
+  timeAgo: number
+  websiteId: string
+}
+
 export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModalProps) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [type, setType] = useState<PopupType>('NOTIFICATION')
-  const [content, setContent] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [timeAgo, setTimeAgo] = useState(0)
   const queryClient = useQueryClient()
 
   const { mutate: createPopupMutation, isPending } = useMutation({
-    mutationFn: createPopup,
-    onSuccess: (data) => {
-      if (data.success) {
+    mutationFn: (data: PopupInput) => {
+      return createPopup(data)
+    },
+    onSuccess: (response: { success: boolean; error?: string }) => {
+      if (response.success) {
         queryClient.invalidateQueries({ queryKey: ['popups', websiteId] })
         toast.success('Popup created successfully')
         onClose()
         resetForm()
       } else {
-        toast.error(data.error || 'Failed to create popup')
+        toast.error(response.error || 'Failed to create popup')
       }
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast.error('Failed to create popup')
+      console.error('Create popup error:', error)
     }
   })
 
   const resetForm = () => {
     setTitle('')
     setDescription('')
-    setType('NOTIFICATION')
-    setContent('')
     setImageUrl('')
+    setTimeAgo(0)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!title.trim()) {
+      toast.error('Title is required')
+      return
+    }
+
     createPopupMutation({
       title,
-      content,
-      description,
-      type,
-      status: 'ACTIVE' as Status,
-      websiteId,
-      imageUrl,
+      description: description.trim() || undefined,
+      imageUrl: imageUrl || undefined,
+      timeAgo,
+      websiteId
     })
   }
 
@@ -99,43 +104,35 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
               required
             />
           </div>
+
           <div className="space-y-2">
             <Label htmlFor="description">Description (Optional)</Label>
-            <Input
+            <Textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief description of the popup"
+              rows={3}
             />
           </div>
+
           <div className="space-y-2">
-            <Label htmlFor="type">Popup Type</Label>
-            <Select value={type} onValueChange={(value: PopupType) => setType(value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select popup type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="NOTIFICATION">Notification</SelectItem>
-                <SelectItem value="ALERT">Alert</SelectItem>
-                <SelectItem value="REMINDER">Reminder</SelectItem>
-                <SelectItem value="ANALYTICS">Analytics</SelectItem>
-                <SelectItem value="CUSTOM">Custom</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="content">Content</Label>
-            <Textarea
-              id="content"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Enter popup content"
-              required
-              rows={4}
+            <Label htmlFor="timeAgo">Time Ago (ms)</Label>
+            <Input
+              id="timeAgo"
+              type="number"
+              value={timeAgo}
+              onChange={(e) => setTimeAgo(parseInt(e.target.value) || 0)}
+              placeholder="Enter time in milliseconds"
+              min={0}
             />
+            <p className="text-sm text-muted-foreground">
+              Time to wait before showing the popup
+            </p>
           </div>
+
           <div className="space-y-2">
-            <Label>Popup Image</Label>
+            <Label>Popup Image (Optional)</Label>
             <div className="border rounded-lg p-4">
               {imageUrl && (
                 <div className="mb-4">
@@ -157,15 +154,22 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
                 pubkey="3d53840b5977e8c576db"
                 onChange={(info) => {
                   if (info?.isSuccess && info.successEntries?.[0]?.cdnUrl) {
-                    const cdnUrl = info.successEntries[0].cdnUrl
-                    setImageUrl(cdnUrl)
+                    setImageUrl(info.successEntries[0].cdnUrl)
                   }
                 }}
               />
             </div>
           </div>
+
           <div className="flex justify-end space-x-2">
-            <Button variant="outline" type="button" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                resetForm()
+                onClose()
+              }}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>

@@ -9,38 +9,39 @@ const DashboardPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
-            <div className="container mx-auto p-6 flex flex-row gap-10">
-
-                <div className="mt-8">
-                    <WebsitesList />
-                </div>
-
-                <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
-                    <div className="space-y-4 text-center md:text-left">
-                        <h1 className="text-4xl font-bold tracking-tight">Your Websites</h1>
-                        <p className="text-muted-foreground text-lg">
-                            Manage all your websites and popups in one place. Create engaging experiences for your visitors.
+        <>
+            <div className="container py-6 mx-auto">
+                <div className="flex justify-between items-start gap-6">
+                    {/* Main Content */}
+                    <div className="flex-1 max-w-2xl">
+                        <h1 className="text-3xl font-bold tracking-tight mb-4">Your Websites</h1>
+                        <p className="text-muted-foreground mb-8">
+                            Manage all your websites and popups in one place.
                         </p>
-                        <Button
-                            size="lg"
-                            onClick={() => setIsModalOpen(true)}
-                            className="gap-2"
-                        >
-                            <PlusCircle className="w-5 h-5" />
-                            Add New Website
-                        </Button>
+                        <WebsitesList />
                     </div>
 
-
+                    {/* Right Sidebar */}
+                    <div className="w-72 sticky top-20">
+                        <div className="rounded-lg border bg-card p-6">
+                            <h3 className="font-semibold mb-4">Quick Actions</h3>
+                            <Button
+                                onClick={() => setIsModalOpen(true)}
+                                className="w-full gap-2"
+                            >
+                                <PlusCircle className="w-4 h-4" />
+                                Add New Website
+                            </Button>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <CreateWebsiteModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-            />
-        </div>
+                <CreateWebsiteModal
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                />
+            </div>
+        </>
     )
 }
 

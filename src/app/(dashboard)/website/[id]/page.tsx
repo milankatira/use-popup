@@ -1,22 +1,78 @@
 'use client'
 
-import { getWebsite } from '@/actions/website'
-import { useQuery } from '@tanstack/react-query'
+import { getWebsite, updateWebsite } from '@/actions/website'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Globe, Plus, Code } from 'lucide-react'
 import { CreatePopupModal } from '@/components/modals/CreatePopupModal'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PopupsList } from '@/components/website/PopupsList'
+import { toast } from 'sonner'
+
+interface WebsiteSettings {
+    startDelay: number;
+    messageInterval: number;
+    hideAfter: number;
+}
 
 export default function WebsitePage({ params }: { params: { id: string } }) {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const [settings, setSettings] = useState<WebsiteSettings>({
+        startDelay: 0,
+        messageInterval: 0,
+        hideAfter: 0
+    })
+    const [hasChanges, setHasChanges] = useState(false)
+    const queryClient = useQueryClient()
 
     const { data: website, isLoading } = useQuery({
         queryKey: ['website', params.id],
         queryFn: () => getWebsite(params.id),
     })
+
+    useEffect(() => {
+        setSettings({
+            startDelay: website?.startDelay || 0,
+            messageInterval: website?.messageInterval || 0,
+            hideAfter: website?.hideAfter || 0
+        })
+    }, [website])
+
+    const { mutate: updateWebsiteMutation, isPending: isUpdating } = useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<WebsiteSettings> }) => updateWebsite(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['website', params.id] })
+            toast.success('Website settings updated successfully')
+            setHasChanges(false)
+        },
+        onError: (error) => {
+            toast.error('Failed to update website settings')
+            console.error('Update error:', error)
+        }
+    })
+
+    const handleSettingChange = (field: keyof WebsiteSettings, value: string) => {
+        const numValue = parseInt(value)
+        if (isNaN(numValue) || numValue < 0) return
+
+        setSettings(prev => ({
+            ...prev,
+            [field]: numValue
+        }))
+        setHasChanges(true)
+    }
+
+    const handleUpdate = () => {
+        if (!hasChanges) return
+
+        updateWebsiteMutation({
+            id: params.id,
+            data: settings
+        })
+    }
 
     if (isLoading) {
         return (
@@ -47,123 +103,122 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
     }
 
     return (
-        <div className="container mx-auto p-6 space-y-6">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">{website.name}</h1>
-                    <p className="text-muted-foreground flex items-center gap-2 mt-1">
-                        <Globe className="w-4 h-4" />
-                        {website.domain}
-                    </p>
-                </div>
-                <div className="flex gap-2">
-                    <Button variant="outline">
-                        <Code className="w-4 h-4 mr-2" />
-                        Install Script
-                    </Button>
-                    <Button onClick={() => setIsCreateModalOpen(true)}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Create Popup
-                    </Button>
-                </div>
-            </div>
-
-            {/* Quick Stats */}
-            <div className="grid gap-4 md:grid-cols-3">
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Total Views
-                        </CardTitle>
-                        <CardDescription className="text-2xl font-bold text-foreground">
-                            1,234
-                        </CardDescription>
-                    </CardHeader>
-                </Card>
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Active Popups
-                        </CardTitle>
-                        <CardDescription className="text-2xl font-bold text-foreground">
-                            3
-                        </CardDescription>
-                    </CardHeader>
-                </Card>
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Conversion Rate
-                        </CardTitle>
-                        <CardDescription className="text-2xl font-bold text-foreground">
-                            2.4%
-                        </CardDescription>
-                    </CardHeader>
-                </Card>
-            </div>
-
-            {/* Main Content */}
-            <Tabs defaultValue="popups" className="space-y-4">
-                <TabsList>
-                    <TabsTrigger value="popups">Popups</TabsTrigger>
-                    <TabsTrigger value="analytics">Analytics</TabsTrigger>
-                    <TabsTrigger value="settings">Settings</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="popups">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                          <div>
-                            <CardTitle>Your Popups</CardTitle>
-                            <CardDescription>
-                              Manage and track all your popups for {website.name}
-                            </CardDescription>
-                          </div>
-                          <Button onClick={() => setIsCreateModalOpen(true)}>
+        <>
+            <div className="container mx-auto p-6 space-y-6">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h1 className="text-3xl font-bold tracking-tight">{website.name}</h1>
+                        <p className="text-muted-foreground flex items-center gap-2 mt-1">
+                            <Globe className="w-4 h-4" />
+                            {website.domain}
+                        </p>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="outline">
+                            <Code className="w-4 h-4 mr-2" />
+                            Install Script
+                        </Button>
+                        <Button onClick={() => setIsCreateModalOpen(true)}>
                             <Plus className="w-4 h-4 mr-2" />
                             Create Popup
-                          </Button>
-                        </CardHeader>
-                        <CardContent>
-                          <PopupsList websiteId={params.id} />
-                        </CardContent>
-                      </Card>
-                </TabsContent>
+                        </Button>
+                    </div>
+                </div>
 
-                <TabsContent value="analytics">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Analytics</CardTitle>
-                            <CardDescription>
-                                View detailed statistics and performance metrics
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            Coming soon...
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-
-                <TabsContent value="settings">
-                    <Card>
+                {/* Main Content */}
+                <div className="flex flex-col sm:flex-row justify-between gap-4 lg:gap-40 sm:gap-10 ">
+                    {/* Settings Panel - Left Side */}
+                    <Card className='w-full'>
                         <CardHeader>
                             <CardTitle>Website Settings</CardTitle>
                             <CardDescription>
-                                Manage your website configuration
+                                Configure your popup display settings
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            Coming soon...
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="startDelay">Start Delay (ms)</Label>
+                                <Input
+                                    id="startDelay"
+                                    type="number"
+                                    value={settings.startDelay}
+                                    onChange={(e) => handleSettingChange('startDelay', e.target.value)}
+                                    placeholder="Enter start delay"
+                                    min={0}
+                                />
+                                <p className="text-sm text-muted-foreground">
+                                    Delay before showing the first popup
+                                </p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="messageInterval">Message Interval (ms)</Label>
+                                <Input
+                                    id="messageInterval"
+                                    type="number"
+                                    value={settings.messageInterval}
+                                    onChange={(e) => handleSettingChange('messageInterval', e.target.value)}
+                                    placeholder="Enter message interval"
+                                    min={0}
+                                />
+                                <p className="text-sm text-muted-foreground">
+                                    Time between consecutive popups
+                                </p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="hideAfter">Hide After (ms)</Label>
+                                <Input
+                                    id="hideAfter"
+                                    type="number"
+                                    value={settings.hideAfter}
+                                    onChange={(e) => handleSettingChange('hideAfter', e.target.value)}
+                                    placeholder="Enter hide after duration"
+                                    min={0}
+                                />
+                                <p className="text-sm text-muted-foreground">
+                                    Time before popup auto-hides
+                                </p>
+                            </div>
+
+                            <Button
+                                className="w-full mt-4"
+                                onClick={handleUpdate}
+                                disabled={isUpdating || !hasChanges}
+                            >
+                                {isUpdating ? 'Updating...' : 'Update Settings'}
+                            </Button>
                         </CardContent>
                     </Card>
-                </TabsContent>
-            </Tabs>
-            <CreatePopupModal
-              isOpen={isCreateModalOpen}
-              onClose={() => setIsCreateModalOpen(false)}
-              websiteId={params.id}
-            />
-        </div>
+
+                    {/* Popups List - Right Side */}
+                    <Card className="w-full">
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <div>
+                                <CardTitle>Your Popups</CardTitle>
+                                <CardDescription>
+                                    Manage and track all your popups for {website.name}
+                                </CardDescription>
+                            </div>
+                            <Button onClick={() => setIsCreateModalOpen(true)}>
+                                <Plus className="w-4 h-4 mr-2" />
+                                Create Popup
+                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            <PopupsList websiteId={params.id} />
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <CreatePopupModal
+                    isOpen={isCreateModalOpen}
+                    onClose={() => setIsCreateModalOpen(false)}
+                    websiteId={params.id}
+                />
+            </div>
+        </>
+
     )
 }

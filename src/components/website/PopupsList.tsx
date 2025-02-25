@@ -4,20 +4,18 @@
 import { getPopups } from '@/actions/popup'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Clock, Edit, Eye, MoreVertical, Trash, Image as ImageIcon } from 'lucide-react'
+import { Edit, MoreVertical, Trash, Image as ImageIcon } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { formatDistanceToNow } from 'date-fns'
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd'
 import { useState, useEffect } from 'react'
-import { cn } from '@/lib/utils'
-import { Popup, PopupType, Status } from '@prisma/client'
+import { cn, formatRelativeTime } from '@/lib/utils'
+import { Popup } from '@prisma/client'
 import { updatePopup, deletePopup } from '@/actions/popup'
 import { toast } from 'sonner'
 import {
@@ -30,18 +28,15 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+
 import { FileUploaderRegular } from '@uploadcare/react-uploader/next'
 import '@uploadcare/react-uploader/core.css'
 
+import { ReactNode } from 'react';
+
+
 interface PopupWithRelations extends Popup {
+  [x: string]: ReactNode | any; // Allow both ReactNode and any types
   interactions?: any[];
   website?: any;
 }
@@ -64,9 +59,17 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
     }
   }, [popups])
 
+  // Update the mutation type
   const { mutate: updatePopupMutation } = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Popup> }) =>
-      updatePopup(id, { ...data, imageUrl: data.imageUrl || undefined, description: data.description || undefined }),
+    mutationFn: ({ id, data }: {
+      id: string;
+      data: {
+        title: string;
+        description?: string;
+        imageUrl?: string;
+        timeAgo: number;
+      }
+    }) => updatePopup(id, data),
     onSuccess: (data) => {
       if (data.success) {
         queryClient.invalidateQueries({ queryKey: ['popups', websiteId] })
@@ -172,64 +175,55 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
                       )}
                     >
                       <Card className="hover:shadow-lg">
-                        <CardContent className="p-0">
-                          <div className="grid md:grid-cols-4 gap-4">
-                            <div className="relative h-full bg-muted rounded-l-lg overflow-hidden">
+                        <CardContent className="p-4">
+                          <div className="flex items-center gap-4">
+                            <div className="flex-shrink-0 w-16 h-16 bg-muted rounded-lg overflow-hidden">
                               {popup.imageUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
                                   src={popup?.imageUrl}
                                   alt={popup.title}
-                                  className='w-20 h-20 object-fill'
+                                  className="w-full h-full object-cover"
                                 />
-                                      ) : (
+                              ) : (
                                 <div className="flex items-center justify-center h-full">
-                                  <ImageIcon className="h-12 w-12 text-muted-foreground/50" />
+                                  <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
                                 </div>
                               )}
                             </div>
 
-                            <div className="p-6 md:col-span-3">
-                              <div className="flex items-start justify-between mb-4">
-                                <div>
-                                  <CardTitle className="mb-1">{popup.title}</CardTitle>
-                                  <CardDescription className="line-clamp-2">
+                            <div className="flex-grow min-w-0">
+                              <div className="flex items-center justify-between gap-4">
+                                <div className="min-w-0">
+                                  <CardTitle className="text-base truncate">{popup.title}</CardTitle>
+                                  <CardDescription className="line-clamp-1">
                                     {popup.content}
                                   </CardDescription>
                                 </div>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon">
-                                      <MoreVertical className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => handleEdit(popup)}>
-                                      <Edit className="mr-2 h-4 w-4" />
-                                      Edit
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleDelete(popup)} className="text-destructive">
-                                      <Trash className="mr-2 h-4 w-4" />
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
+                                <div className="flex items-center gap-4 flex-shrink-0">
 
-                              <div className="flex flex-wrap gap-4">
-                                <Badge
-                                  variant={popup.status === 'ACTIVE' ? 'default' : 'secondary'}
-                                  className="capitalize"
-                                >
-                                  {popup.status.toLowerCase()}
-                                </Badge>
-                                <div className="flex items-center text-sm text-muted-foreground">
-                                  <Eye className="mr-1 h-3 w-3" />
-                                  {popup.interactions?.length || 0} views
-                                </div>
-                                <div className="flex items-center text-sm text-muted-foreground">
-                                  <Clock className="mr-1 h-3 w-3" />
-                                  {formatDistanceToNow(new Date(popup.createdAt), { addSuffix: true })}
+
+
+                                  <div className="flex items-center text-sm text-muted-foreground">
+                                    <span>{formatRelativeTime(popup.timeAgo)}</span>
+                                  </div>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                                        <MoreVertical className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      <DropdownMenuItem onClick={() => handleEdit(popup)}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        Edit
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem onClick={() => handleDelete(popup)} className="text-destructive">
+                                        <Trash className="mr-2 h-4 w-4" />
+                                        Delete
+                                      </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
                                 </div>
                               </div>
                             </div>
@@ -263,15 +257,14 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
               id: editingPopup.id,
               data: {
                 title: formData.get('title') as string,
-                content: formData.get('content') as string,
-                description: formData.get('description') as string,
-                type: formData.get('type') as PopupType,
-                status: formData.get('status') as Status,
-                imageUrl: formData.get('imageUrl') as string,
+                description: formData.get('description') as string || undefined,
+                imageUrl: formData.get('imageUrl') as string || undefined,
+                timeAgo: parseInt(formData.get('timeAgo') as string) || 0,
               }
             })
           }} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
+              {/* Title field */}
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="title">Title</Label>
                 <Input
@@ -283,76 +276,55 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
                 />
               </div>
 
+              {/* Description field */}
               <div className="space-y-2 col-span-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Description (Optional)</Label>
                 <Input
                   id="description"
                   name="description"
-                  defaultValue={editingPopup?.description || undefined}
+                  defaultValue={editingPopup?.description || ''}
                   placeholder="Brief description of the popup"
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="type">Popup Type</Label>
-                <Select name="type" defaultValue={editingPopup?.type}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select popup type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="NOTIFICATION">Notification</SelectItem>
-                    <SelectItem value="ALERT">Alert</SelectItem>
-                    <SelectItem value="REMINDER">Reminder</SelectItem>
-                    <SelectItem value="ANALYTICS">Analytics</SelectItem>
-                    <SelectItem value="CUSTOM">Custom</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* Type field */}
 
-              <div className="space-y-2">
-                <Label htmlFor="status">Status</Label>
-                <Select name="status" defaultValue={editingPopup?.status}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="INACTIVE">Inactive</SelectItem>
-                    <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-                    <SelectItem value="ARCHIVED">Archived</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
 
+
+              {/* Time Ago field */}
               <div className="space-y-2 col-span-2">
-                <Label htmlFor="content">Content</Label>
-                <Textarea
-                  id="content"
-                  name="content"
-                  defaultValue={editingPopup?.content}
-                  placeholder="Enter popup content"
-                  required
-                  rows={4}
+                <Label htmlFor="timeAgo">Delay (ms)</Label>
+                <Input
+                  id="timeAgo"
+                  name="timeAgo"
+                  type="number"
+                  defaultValue={editingPopup?.timeAgo || 0}
+                  placeholder="Enter delay in milliseconds"
+                  min={0}
                 />
+                <p className="text-sm text-muted-foreground">
+                  Time to wait before showing the popup
+                </p>
               </div>
 
 
-              <div className="space-y-2 col-span-2 mt-4">
-                <Label>Popup Image</Label>
+              {/* Image field */}
+              <div className="space-y-2 col-span-2">
+                <Label>Popup Image (Optional)</Label>
                 <div className="border rounded-lg p-4">
                   {editingPopup?.imageUrl && (
                     <div className="mb-4">
                       <div className="relative h-[200px] w-full">
-                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                                  src={editingPopup?.imageUrl}
-                                  alt={editingPopup.title}
-                                  className='w-full h-full object-fill'
-                                />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={editingPopup.imageUrl}
+                          alt={editingPopup.title}
+                          className="w-full h-full object-cover rounded-lg"
+                        />
                       </div>
                     </div>
                   )}
-                  <input type="hidden" name="imageUrl" id="imageUrl" defaultValue={editingPopup?.imageUrl || undefined} />
+                  <input type="hidden" name="imageUrl" id="imageUrl" defaultValue={editingPopup?.imageUrl || ''} />
                   <FileUploaderRegular
                     sourceList="local, camera, gdrive, url"
                     cameraModes="photo"

@@ -36,23 +36,20 @@ model Website {
 }
 
 model Popup {
-  id           String        @id @default(auto()) @map("_id") @db.ObjectId
-  title        String
-  content      String
-  description  String?
-  type         PopupType     @default(NOTIFICATION)
-  status       Status        @default(ACTIVE)
-  websiteId    String        @db.ObjectId
-  userId       String        @db.ObjectId
-  website      Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  interactions Interaction[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  imageUrl     String?
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  imageUrl    String?
+  timeAgo     Int      @default(0)  // Time in milliseconds
+  websiteId   String   @db.ObjectId
+  userId      String   @db.ObjectId
+  website     Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
 
   @@index([websiteId])
   @@index([userId])
+  Interaction Interaction[]
 }
 
 model VisitorStat {
