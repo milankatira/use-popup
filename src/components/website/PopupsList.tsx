@@ -249,19 +249,21 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(e) => {
-            e.preventDefault()
-            if (!editingPopup) return
+            e.preventDefault();
+            if (!editingPopup) return;
 
-            const formData = new FormData(e.target as HTMLFormElement)
+            const formData = new FormData(e.target as HTMLFormElement);
+            const description = formData.get('description') as string;
+
             updatePopupMutation({
               id: editingPopup.id,
               data: {
                 title: formData.get('title') as string,
-                description: formData.get('description') as string || undefined,
+                description: description.trim() === '' ? '' : description, // Ensure blank string is saved
                 imageUrl: formData.get('imageUrl') as string || undefined,
                 timeAgo: parseInt(formData.get('timeAgo') as string) || 0,
               }
-            })
+            });
           }} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               {/* Title field */}

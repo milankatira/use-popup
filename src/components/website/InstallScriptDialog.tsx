@@ -18,8 +18,8 @@ export function InstallScriptDialog({ isOpen, onClose, websiteId }: InstallScrip
 
   const installScript = `
   \`\`\`html
-  <FeedSparkWidget project-id="${websiteId}"></FeedSparkWidget>
-  <script src="https://cdn.usepopup.com/widget.umd.js"></script>
+   <use-popup-widget project-id="${websiteId}"></use-popup-widget>
+   <script src="https://use-popup-widgets.vercel.app/widget.umd.js"></script>
   \`\`\`
   `
 
