@@ -11,6 +11,7 @@ import { CreatePopupModal } from '@/components/modals/CreatePopupModal'
 import { useEffect, useState } from 'react'
 import { PopupsList } from '@/components/website/PopupsList'
 import { toast } from 'sonner'
+import { InstallScriptDialog } from '@/components/website/InstallScriptDialog'
 
 interface WebsiteSettings {
     startDelay: number;
@@ -20,6 +21,7 @@ interface WebsiteSettings {
 
 export default function WebsitePage({ params }: { params: { id: string } }) {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const [isInstallScriptOpen, setIsInstallScriptOpen] = useState(false)
     const [settings, setSettings] = useState<WebsiteSettings>({
         startDelay: 0,
         messageInterval: 0,
@@ -34,11 +36,13 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
     })
 
     useEffect(() => {
-        setSettings({
-            startDelay: website?.startDelay || 0,
-            messageInterval: website?.messageInterval || 0,
-            hideAfter: website?.hideAfter || 0
-        })
+        if (website) {
+            setSettings({
+                startDelay: website.startDelay || 0,
+                messageInterval: website.messageInterval || 0,
+                hideAfter: website.hideAfter || 0
+            })
+        }
     }, [website])
 
     const { mutate: updateWebsiteMutation, isPending: isUpdating } = useMutation({
@@ -67,7 +71,6 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
 
     const handleUpdate = () => {
         if (!hasChanges) return
-
         updateWebsiteMutation({
             id: params.id,
             data: settings
@@ -94,7 +97,7 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
                     <CardContent className="py-12 text-center">
                         <CardTitle className="mb-2">Website not found</CardTitle>
                         <CardDescription>
-                            {`    The website you're looking for doesn't exist or you don't have access to it.`}
+                            {`The website you're looking for doesn't exist or you don't have access to it.`}
                         </CardDescription>
                     </CardContent>
                 </Card>
@@ -115,7 +118,10 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
                         </p>
                     </div>
                     <div className="flex gap-2">
-                        <Button variant="outline">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsInstallScriptOpen(true)}
+                        >
                             <Code className="w-4 h-4 mr-2" />
                             Install Script
                         </Button>
@@ -127,7 +133,7 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
                 </div>
 
                 {/* Main Content */}
-                <div className="flex flex-col sm:flex-row justify-between gap-4 lg:gap-40 sm:gap-10 ">
+                <div className="flex flex-col sm:flex-row justify-between gap-4 lg:gap-40 sm:gap-10">
                     {/* Settings Panel - Left Side */}
                     <Card className='w-full'>
                         <CardHeader>
@@ -217,8 +223,13 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
                     onClose={() => setIsCreateModalOpen(false)}
                     websiteId={params.id}
                 />
+
+                <InstallScriptDialog
+                    isOpen={isInstallScriptOpen}
+                    onClose={() => setIsInstallScriptOpen(false)}
+                    websiteId={params.id}
+                />
             </div>
         </>
-
     )
 }
