@@ -120,14 +120,17 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
         {[...Array(3)].map((_, i) => (
           <Card key={i} className="animate-pulse">
             <CardContent className="p-6">
-              <div className="grid md:grid-cols-4 gap-4">
-                <div className="h-[200px] bg-muted rounded-lg"></div>
-                <div className="md:col-span-3 space-y-4">
-                  <div className="h-6 bg-muted rounded w-1/3"></div>
-                  <div className="h-4 bg-muted rounded w-1/2"></div>
-                  <div className="flex gap-2">
-                    <div className="h-5 bg-muted rounded w-20"></div>
-                    <div className="h-5 bg-muted rounded w-20"></div>
+              <div className="flex flex-row gap-4">
+                <div className="h-12 w-12 bg-muted rounded-lg"></div>
+                <div className="min-w-0">
+                  <CardTitle className="text-base w-10 h-4  bg-muted rounded"></CardTitle>
+                  <CardDescription className="line-clamp-1 w-12  h-4  bg-muted rounded mt-2">
+
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-4 flex-shrink-0 ml-auto">
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <span className='w-10  h-4  bg-muted rounded'></span>
                   </div>
                 </div>
               </div>
@@ -197,7 +200,7 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
                                 <div className="min-w-0">
                                   <CardTitle className="text-base truncate">{popup.title}</CardTitle>
                                   <CardDescription className="line-clamp-1">
-                                    {popup.content}
+                                    {popup?.description}
                                   </CardDescription>
                                 </div>
                                 <div className="flex items-center gap-4 flex-shrink-0">
