@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { PopupsList } from '@/components/website/PopupsList'
 import { toast } from 'sonner'
 import { InstallScriptDialog } from '@/components/website/InstallScriptDialog'
+import Link from 'next/link'
 
 interface WebsiteSettings {
     startDelay: number;
@@ -129,6 +130,11 @@ export default function WebsitePage({ params }: { params: { id: string } }) {
                             <Plus className="w-4 h-4 mr-2" />
                             Create Popup
                         </Button>
+                        <Link href={`/preview/website/${params.id}`}>
+                            <Button variant="outline">
+                                Preview
+                            </Button>
+                        </Link>
                     </div>
                 </div>
 
