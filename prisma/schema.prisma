@@ -78,12 +78,6 @@ enum PopupType {
   CUSTOM
 }
 
-enum Status {
-  ACTIVE
-  INACTIVE
-  SCHEDULED
-  ARCHIVED
-}
 
 enum Action {
   VIEW
