@@ -47,6 +47,10 @@ UsePopup is a powerful yet lightweight popup notification builder that helps you
 - **UI Components:** ShadCN, Lucide Icons
 ---
 
+### Database Schema
+
+![Schema Diagram](use-popup-schema-diagram.png)
+
 ## 🛠 Installation
 
 ### 1. Clone the Repository
