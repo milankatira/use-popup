@@ -12,6 +12,11 @@ const publicRoutes = createRouteMatcher([
   '/_next/static/(.*)',
   '/images/(.*)',
   '/api/webhook/(.*)',
+  // Assets the public landing page needs
+  '/_next/image(.*)',
+  '/landing/(.*)',
+  '/bell.svg',
+  '/og-image.png',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
