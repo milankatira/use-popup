@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { ClerkThemeProvider } from "@/providers/clerk-provider";
 import { QueryProvider } from "@/app/providers";
+
+const onest = localFont({ src: "./fonts/onest-latin.woff2", weight: "100 900", display: "swap" });
 
 export const metadata: Metadata = {
   title: "usePopup: free popup notifications for your website",
@@ -79,7 +82,7 @@ export default function RootLayout({
       <head>
         <link rel="mask-icon" href="/bell.svg" color="#FF6B2C" />
       </head>
-      <body>
+      <body className={onest.className}>
         <QueryProvider>
           <ThemeProvider
             attribute='class'
