@@ -1,7 +1,7 @@
 'use client';
 
 import { ClerkProvider } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
+import { dark } from '@clerk/ui/themes';
 import { useTheme } from 'next-themes';
 
 // Clerk calculates shades from these, so they are literal copies of the colours in globals.css.
