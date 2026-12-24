@@ -1,13 +1,13 @@
 'use client';
 
 import { ClerkProvider } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
+import { dark } from '@clerk/ui/themes';
 import { useTheme } from 'next-themes';
 
 // Clerk calculates shades from these, so they are literal copies of the colours in globals.css.
 const shared = {
   colorPrimary: '#BF5645',
-  colorTextOnPrimaryBackground: '#FFFFFF',
+  colorPrimaryForeground: '#FFFFFF',
   fontFamily: 'inherit',
   fontSize: '0.875rem',
   borderRadius: '0.5rem',
@@ -15,20 +15,20 @@ const shared = {
 
 const lightColors = {
   colorBackground: '#FFFFFF',
-  colorInputBackground: '#FFFFFF',
-  colorText: '#111114',
-  colorInputText: '#111114',
-  colorTextSecondary: '#565862',
+  colorInput: '#FFFFFF',
+  colorForeground: '#111114',
+  colorInputForeground: '#111114',
+  colorMutedForeground: '#565862',
   colorNeutral: '#111114',
   colorDanger: '#B92626',
 };
 
 const darkColors = {
   colorBackground: '#131316',
-  colorInputBackground: '#212327',
-  colorText: '#FFFFFF',
-  colorInputText: '#FFFFFF',
-  colorTextSecondary: '#9CA0AB',
+  colorInput: '#212327',
+  colorForeground: '#FFFFFF',
+  colorInputForeground: '#FFFFFF',
+  colorMutedForeground: '#9CA0AB',
   colorNeutral: '#FFFFFF',
   colorDanger: '#F87171',
 };
@@ -67,8 +67,9 @@ export function ClerkThemeProvider({ children }: { children: React.ReactNode }) 
 
   return (
     <ClerkProvider
+      afterSignOutUrl="/"
       appearance={{
-        baseTheme: isLight ? undefined : dark,
+        theme: isLight ? undefined : dark,
         variables: { ...shared, ...(isLight ? lightColors : darkColors) },
         elements,
       }}

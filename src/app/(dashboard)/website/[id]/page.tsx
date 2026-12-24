@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Code, Eye, Plus, RotateCw } from 'lucide-react'
@@ -63,7 +63,8 @@ function LoadingScreen() {
   )
 }
 
-export default function WebsitePage({ params }: { params: { id: string } }) {
+export default function WebsitePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isInstallOpen, setIsInstallOpen] = useState(false)
 
