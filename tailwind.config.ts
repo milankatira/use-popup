@@ -36,8 +36,8 @@ export default {
   				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
+  				DEFAULT: 'rgb(var(--lp-raised) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-quiet) / <alpha-value>)'
   			},
   			accent: {
   				DEFAULT: 'hsl(var(--accent))',
