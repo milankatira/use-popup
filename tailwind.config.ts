@@ -44,8 +44,8 @@ export default {
   				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
+  				DEFAULT: 'rgb(var(--lp-danger) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-on-danger) / <alpha-value>)'
   			},
   			primary: {
   				DEFAULT: '#BF5645',
