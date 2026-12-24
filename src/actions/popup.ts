@@ -87,8 +87,6 @@ export async function getPopups(websiteId: string) {
 export async function updatePopup(id: string, data: Partial<PopupData>) {
     try {
         const auth = await currentUser();
-
-        console.log(data,"data.description")
         if (!auth) throw new Error('Unauthorized');
 
         const user = await prisma.user.findUnique({
