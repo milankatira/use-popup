@@ -1,0 +1,3 @@
+Dockerfile
+.env*
+*_test.go
