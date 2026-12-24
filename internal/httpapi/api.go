@@ -13,7 +13,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 
-	"github.com/milankatira/use-popup/server/internal/store"
+	"github.com/milankatira/use-popup/internal/store"
 )
 
 const (
@@ -32,41 +32,65 @@ type api struct {
 	auth  Auth
 }
 
-func New(s *store.Store, auth Auth) http.Handler {
-	a := &api{store: s, auth: auth}
-	mux := http.NewServeMux()
-
-	mux.HandleFunc("GET /healthz", a.health)
-	mux.HandleFunc("OPTIONS /api/", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
-
+// The handlers behind the route.go files in src/app/api.
+var (
 	// The embed widget on customer websites calls this one. Keep its path and response as they are.
-	mux.HandleFunc("GET /api/websites/{id}", a.publicWebsite)
+	PublicWebsite = public((*api).publicWebsite)
 
-	signedIn := func(pattern string, h http.HandlerFunc) { mux.Handle(pattern, auth.Require(h)) }
-	signedIn("PUT /api/me", a.createUser)
+	CreateUser    = signedIn((*api).createUser)
+	ListWebsites  = account((*api).listWebsites)
+	CreateWebsite = account((*api).createWebsite)
+	GetWebsite    = account((*api).getWebsite)
+	DeleteWebsite = account((*api).deleteWebsite)
+	UpdateTiming  = account((*api).updateTiming)
+	ListPopups    = account((*api).listPopups)
+	CreatePopup   = account((*api).createPopup)
+	UpdatePopup   = account((*api).updatePopup)
+	DeletePopup   = account((*api).deletePopup)
+)
 
-	account := func(pattern string, h func(http.ResponseWriter, *http.Request, *store.User)) {
-		signedIn(pattern, a.withUser(h))
+type method func(*api, http.ResponseWriter, *http.Request)
+
+func public(run method) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if cause := recover(); cause != nil {
+				slog.Error("panic", "method", r.Method, "path", r.URL.Path, "cause", cause)
+				fail(w, http.StatusInternalServerError, "Something went wrong. Try again.")
+			}
+		}()
+		ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
+		defer cancel()
+		r = r.WithContext(ctx)
+
+		a, err := current()
+		if err != nil {
+			a.error(w, r, err)
+			return
+		}
+		run(a, w, r)
 	}
-	account("GET /api/me/websites", a.listWebsites)
-	account("POST /api/me/websites", a.createWebsite)
-	account("GET /api/me/websites/{id}", a.getWebsite)
-	account("DELETE /api/me/websites/{id}", a.deleteWebsite)
-	account("PATCH /api/websites/{id}/settings", a.updateTiming)
-	account("GET /api/me/websites/{id}/popups", a.listPopups)
-	account("POST /api/me/websites/{id}/popups", a.createPopup)
-	account("PATCH /api/me/popups/{id}", a.updatePopup)
-	account("DELETE /api/me/popups/{id}", a.deletePopup)
-
-	return logged(recovered(cors(limited(mux))))
 }
 
-func (a *api) health(w http.ResponseWriter, r *http.Request) {
-	if err := a.store.Ping(r.Context()); err != nil {
-		a.error(w, r, err)
-		return
-	}
-	reply(w, http.StatusOK, map[string]any{"success": true})
+func signedIn(run method) http.HandlerFunc {
+	return public(func(a *api, w http.ResponseWriter, r *http.Request) {
+		a.auth.Require(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { run(a, w, r) })).ServeHTTP(w, r)
+	})
+}
+
+// account also loads the user's record, so handlers can limit every query to it.
+func account(run func(*api, http.ResponseWriter, *http.Request, *store.User)) http.HandlerFunc {
+	return signedIn(func(a *api, w http.ResponseWriter, r *http.Request) {
+		user, err := a.store.UserByExternalID(r.Context(), externalID(r.Context()))
+		switch {
+		case errors.Is(err, store.ErrNotFound):
+			fail(w, http.StatusForbidden, "Your account is not set up yet. Sign in again.")
+		case err != nil:
+			a.error(w, r, err)
+		default:
+			run(a, w, r, user)
+		}
+	})
 }
 
 func (a *api) publicWebsite(w http.ResponseWriter, r *http.Request) {
@@ -88,20 +112,6 @@ func (a *api) createUser(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a.send(w, r, http.StatusOK, "data", user, err, "User")
-}
-
-func (a *api) withUser(next func(http.ResponseWriter, *http.Request, *store.User)) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		user, err := a.store.UserByExternalID(r.Context(), externalID(r.Context()))
-		switch {
-		case errors.Is(err, store.ErrNotFound):
-			fail(w, http.StatusForbidden, "Your account is not set up yet. Sign in again.")
-		case err != nil:
-			a.error(w, r, err)
-		default:
-			next(w, r, user)
-		}
-	}
 }
 
 func (a *api) listWebsites(w http.ResponseWriter, r *http.Request, user *store.User) {
@@ -325,54 +335,4 @@ func reply(w http.ResponseWriter, status int, body any) {
 	if err := json.NewEncoder(w).Encode(body); err != nil {
 		slog.Error("response was not written", "error", err)
 	}
-}
-
-// cors is open because the widget runs on any website. Private routes need a bearer token, never a cookie.
-func cors(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
-		h.Set("Access-Control-Allow-Origin", "*")
-		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-		h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		next.ServeHTTP(w, r)
-	})
-}
-
-func limited(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
-		defer cancel()
-		next.ServeHTTP(w, r.WithContext(ctx))
-	})
-}
-
-func recovered(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer func() {
-			if cause := recover(); cause != nil {
-				slog.Error("panic", "method", r.Method, "path", r.URL.Path, "cause", cause)
-				fail(w, http.StatusInternalServerError, "Something went wrong. Try again.")
-			}
-		}()
-		next.ServeHTTP(w, r)
-	})
-}
-
-type statusWriter struct {
-	http.ResponseWriter
-	status int
-}
-
-func (w *statusWriter) WriteHeader(status int) {
-	w.status = status
-	w.ResponseWriter.WriteHeader(status)
-}
-
-func logged(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
-		sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
-		next.ServeHTTP(sw, r)
-		slog.Info("request", "method", r.Method, "path", r.URL.Path, "status", sw.status, "ms", time.Since(start).Milliseconds())
-	})
 }
