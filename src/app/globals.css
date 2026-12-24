@@ -93,7 +93,10 @@ body {
   color-scheme: light;
 }
 
-.dark .landing {
+.dark {
+  --lp-field: 99 102 112;
+  --lp-danger: 248 113 113;
+  --lp-on-danger: 32 8 8;
   --lp-page: 6 6 9;
   --lp-surface: 19 19 22;
   --lp-raised: 33 35 39;
