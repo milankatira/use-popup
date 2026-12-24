@@ -17,7 +17,6 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <ModeToggle />
           <UserButton
-            afterSignOutUrl="/"
             appearance={{ elements: { userButtonTrigger: { width: '40px', height: '40px', justifyContent: 'center' } } }}
           />
         </div>

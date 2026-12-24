@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { createWebsite } from '@/actions/website'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useApi } from '@/lib/api'
 
 interface CreateWebsiteModalProps {
   isOpen: boolean
@@ -38,6 +38,7 @@ export function CreateWebsiteModal({ isOpen, onClose }: CreateWebsiteModalProps)
   const [domain, setDomain] = useState('')
   const [timing, setTiming] = useState(DEFAULT_TIMING)
   const queryClient = useQueryClient()
+  const { createWebsite } = useApi()
 
   const { mutate: createWebsiteMutation, isPending } = useMutation({
     mutationFn: createWebsite,

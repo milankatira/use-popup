@@ -2,8 +2,8 @@
 
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { createPopup } from '@/actions/popup'
 import { PopupFormDialog } from '@/components/website/PopupFormDialog'
+import { useApi } from '@/lib/api'
 
 interface CreatePopupModalProps {
   isOpen: boolean
@@ -13,6 +13,7 @@ interface CreatePopupModalProps {
 
 export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModalProps) {
   const queryClient = useQueryClient()
+  const { createPopup } = useApi()
 
   return (
     <PopupFormDialog
@@ -23,7 +24,7 @@ export function CreatePopupModal({ isOpen, onClose, websiteId }: CreatePopupModa
       submitLabel="Create popup"
       pendingLabel="Creating…"
       save={({ description, imageUrl, ...values }) =>
-        createPopup({ ...values, description: description || undefined, imageUrl: imageUrl || undefined, websiteId })
+        createPopup(websiteId, { ...values, description: description || undefined, imageUrl: imageUrl || undefined })
       }
       onSaved={() => {
         queryClient.invalidateQueries({ queryKey: ['popups', websiteId] })

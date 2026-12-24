@@ -1,15 +1,15 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Code, Eye, Plus, RotateCw } from 'lucide-react'
-import { getWebsite } from '@/actions/website'
 import { CreatePopupModal } from '@/components/modals/CreatePopupModal'
 import { Button } from '@/components/ui/button'
 import { InstallScriptDialog } from '@/components/website/InstallScriptDialog'
 import { PopupsList } from '@/components/website/PopupsList'
 import { TimingSettings } from '@/components/website/TimingSettings'
+import { useApi } from '@/lib/api'
 
 const wrap = 'mx-auto w-full max-w-[1112px] px-5 py-6 sm:py-8'
 const columns = 'mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8'
@@ -63,7 +63,9 @@ function LoadingScreen() {
   )
 }
 
-export default function WebsitePage({ params }: { params: { id: string } }) {
+export default function WebsitePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise)
+  const { getWebsite } = useApi()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isInstallOpen, setIsInstallOpen] = useState(false)
 

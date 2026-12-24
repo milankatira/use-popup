@@ -3,13 +3,12 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { type getWebsite, updateWebsite } from '@/actions/website'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { type WebsiteWithVisits as Website, useApi } from '@/lib/api'
 import { formatTime, parseTime } from './time'
 
-type Website = NonNullable<Awaited<ReturnType<typeof getWebsite>>>
 type Field = 'startDelay' | 'messageInterval' | 'hideAfter'
 type Draft = Partial<Record<Field, string>>
 
@@ -26,6 +25,7 @@ export function TimingSettings({ website }: { website: Website }) {
   const [draft, setDraft] = useState<Draft>({})
   const [showErrors, setShowErrors] = useState(false)
   const queryClient = useQueryClient()
+  const { updateTiming } = useApi()
 
   const edited = FIELDS.filter(({ name }) => draft[name] !== undefined).map(({ name }) => ({ name, ms: parseTime(draft[name]!, SECOND) }))
   const changed = edited.filter(({ name, ms }) => ms !== website[name])
@@ -35,8 +35,8 @@ export function TimingSettings({ website }: { website: Website }) {
   const { mutate, isPending, isError, reset } = useMutation({
     networkMode: 'always',
     mutationFn: async ({ data }: { data: Partial<Record<Field, number>>; sent: Draft }) => {
-      const result = await updateWebsite(website.id, data)
-      if (!result.success || !result.data) throw new Error(result.error)
+      const result = await updateTiming(website.id, data)
+      if (!result.success) throw new Error(result.error)
       return result.data
     },
     onSuccess: (saved, { sent }) => {
