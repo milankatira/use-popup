@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"sync"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -19,6 +21,7 @@ var (
 )
 
 type Store struct {
+	indexes                                       sync.Once
 	client                                        *mongo.Client
 	users, websites, popups, visits, interactions *mongo.Collection
 }
@@ -31,7 +34,7 @@ func Connect(uri string) (*Store, error) {
 	if parsed.Database == "" {
 		return nil, errors.New("DATABASE_URL must include the database name")
 	}
-	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	client, err := mongo.Connect(options.Client().SetMaxPoolSize(20).ApplyURI(uri))
 	if err != nil {
 		return nil, err
 	}
@@ -48,10 +51,18 @@ func Connect(uri string) (*Store, error) {
 
 func (s *Store) Close(ctx context.Context) error { return s.client.Disconnect(ctx) }
 
-func (s *Store) Ping(ctx context.Context) error { return s.client.Ping(ctx, nil) }
+// ensureIndexes runs before the first write that relies on a unique index. Existing databases have
+// them already, so a failure is logged and does not stop the request.
+func (s *Store) ensureIndexes(ctx context.Context) {
+	s.indexes.Do(func() {
+		if err := s.createIndexes(ctx); err != nil {
+			slog.Error("indexes were not checked", "error", err)
+		}
+	})
+}
 
-// EnsureIndexes creates the indexes from the old Prisma schema. It does nothing where they exist.
-func (s *Store) EnsureIndexes(ctx context.Context) error {
+// createIndexes adds the indexes from the old Prisma schema. It does nothing where they exist.
+func (s *Store) createIndexes(ctx context.Context) error {
 	for _, index := range []struct {
 		collection  *mongo.Collection
 		field, name string
@@ -108,6 +119,7 @@ func (s *Store) UserByExternalID(ctx context.Context, externalID string) (*User,
 
 // CreateUser returns the existing user when two requests create the same one.
 func (s *Store) CreateUser(ctx context.Context, externalID string, email *string) (*User, error) {
+	s.ensureIndexes(ctx)
 	created := now()
 	user := User{ID: bson.NewObjectID(), ExternalID: externalID, Email: email, CreatedAt: created, UpdatedAt: created}
 	if _, err := s.users.InsertOne(ctx, user); err != nil {
@@ -163,6 +175,7 @@ func (s *Store) Website(ctx context.Context, userID, id bson.ObjectID) (*OwnedWe
 }
 
 func (s *Store) CreateWebsite(ctx context.Context, userID bson.ObjectID, input NewWebsite) (*Website, error) {
+	s.ensureIndexes(ctx)
 	created := now()
 	website := Website{
 		ID: bson.NewObjectID(), Name: input.Name, Domain: input.Domain, UserID: userID,
