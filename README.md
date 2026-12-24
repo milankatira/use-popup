@@ -77,7 +77,7 @@ Create `.env.local` in the project folder. The Go API reads the same file.
 
 ### 3. Start the App
 
-This needs Node.js, Yarn and Go 1.27.
+This needs Node.js, Yarn and Go 1.27.5 or newer.
 
 ```bash
 yarn install
