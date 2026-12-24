@@ -3,13 +3,14 @@ import prisma from '@/lib/prisma'
 
 export async function GET(
   request: Request,
-  { params }: { params: { websiteId: string } }
+  { params }: { params: Promise<{ websiteId: string }> }
 ) {
   try {
+    const { websiteId } = await params
 
     const website = await prisma.website.findFirst({
       where: {
-        id: params.websiteId,
+        id: websiteId,
       },
       include: {
         popups: true,
