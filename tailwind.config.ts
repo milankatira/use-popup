@@ -40,8 +40,8 @@ export default {
   				foreground: 'rgb(var(--lp-quiet) / <alpha-value>)'
   			},
   			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
+  				DEFAULT: 'rgb(var(--lp-raised) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			destructive: {
   				DEFAULT: 'hsl(var(--destructive))',
