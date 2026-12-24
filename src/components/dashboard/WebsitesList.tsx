@@ -2,8 +2,26 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Globe, Plus, RotateCw } from 'lucide-react'
+import { getWebsites } from '@/actions/website'
 import { Button } from '@/components/ui/button'
-import { type VisitorStat, type Website, useApi } from '@/lib/api'
+
+interface VisitorStat {
+  count: number;
+  date: string;
+}
+
+interface Website {
+  id: string;
+  name: string;
+  domain: string;
+  visitorStats?: VisitorStat[];
+}
+
+interface WebsitesResponse {
+  success: boolean;
+  data: Website[];
+  error?: string;
+}
 
 interface WebsitesListProps {
   onAddWebsite: () => void
@@ -22,10 +40,19 @@ function Notice({ title, text, children }: { title: string; text: string; childr
 }
 
 export function WebsitesList({ onAddWebsite }: WebsitesListProps) {
-  const { getWebsites } = useApi()
-  const { data: websites, isPending, isError, refetch } = useQuery<(Website & { visitorStats?: VisitorStat[] })[]>({
+  const { data: response, isPending, isError, refetch } = useQuery<WebsitesResponse>({
     queryKey: ['websites'],
-    queryFn: getWebsites,
+    queryFn: async (): Promise<WebsitesResponse> => {
+      const response = await getWebsites();
+      if (!response.success) {
+        throw new Error(response.error || 'Failed to fetch websites');
+      }
+      return {
+        success: response.success,
+        data: response.data || [],
+        error: response.error
+      } as WebsitesResponse;
+    },
   })
 
   if (isPending) {
@@ -48,7 +75,7 @@ export function WebsitesList({ onAddWebsite }: WebsitesListProps) {
   }
 
   // A failed background refresh keeps showing the websites already loaded.
-  if (isError && !websites) {
+  if (isError && !response) {
     return (
       <div role="alert">
         <Notice title="Your websites did not load" text="Check your connection, then try again.">
@@ -61,7 +88,9 @@ export function WebsitesList({ onAddWebsite }: WebsitesListProps) {
     )
   }
 
-  if (!websites?.length) {
+  const websites = response?.data ?? []
+
+  if (!websites.length) {
     return (
       <Notice title="No websites yet" text="Add a website, then write the popups its visitors will see.">
         <Button variant="outline" onClick={onAddWebsite}>
