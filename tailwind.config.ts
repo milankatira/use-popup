@@ -32,8 +32,8 @@ export default {
   				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
+  				DEFAULT: 'rgb(var(--lp-raised) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			muted: {
   				DEFAULT: 'hsl(var(--muted))',
