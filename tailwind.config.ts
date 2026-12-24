@@ -18,19 +18,18 @@ export default {
   			copy: 'rgb(var(--lp-copy) / <alpha-value>)',
   			quiet: 'rgb(var(--lp-quiet) / <alpha-value>)',
   			flame: 'rgb(var(--lp-flame) / <alpha-value>)',
-  			background: 'hsl(var(--background))',
-  			foreground: 'hsl(var(--foreground))',
+  			background: 'rgb(var(--lp-page) / <alpha-value>)',
+  			foreground: 'rgb(var(--lp-copy) / <alpha-value>)',
+  			border: 'rgb(var(--lp-rule) / <alpha-value>)',
+  			input: 'rgb(var(--lp-field) / <alpha-value>)',
+  			ring: 'rgb(var(--lp-flame) / <alpha-value>)',
   			card: {
   				DEFAULT: 'hsl(var(--card))',
   				foreground: 'hsl(var(--card-foreground))'
   			},
   			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
-  			},
-  			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				DEFAULT: 'rgb(var(--lp-surface) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			secondary: {
   				DEFAULT: 'hsl(var(--secondary))',
@@ -48,15 +47,9 @@ export default {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
-  			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
+  			primary: {
+  				DEFAULT: '#BF5645',
+  				foreground: '#FFFFFF'
   			}
   		},
   		borderRadius: {
