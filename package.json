@@ -4,11 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:api": "cd server && go run .",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:api": "cd server && go test ./..."
+    "test:api": "go test ./internal/..."
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
