@@ -10,6 +10,14 @@ export default {
   theme: {
   	extend: {
   		colors: {
+  			brand: '#BF5645',
+  			page: 'rgb(var(--lp-page) / <alpha-value>)',
+  			surface: 'rgb(var(--lp-surface) / <alpha-value>)',
+  			raised: 'rgb(var(--lp-raised) / <alpha-value>)',
+  			rule: 'rgb(var(--lp-rule) / <alpha-value>)',
+  			copy: 'rgb(var(--lp-copy) / <alpha-value>)',
+  			quiet: 'rgb(var(--lp-quiet) / <alpha-value>)',
+  			flame: 'rgb(var(--lp-flame) / <alpha-value>)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

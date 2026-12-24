@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { ClerkThemeProvider } from "@/providers/clerk-provider";
 import { QueryProvider } from "@/app/providers";
 
 export const metadata: Metadata = {
-  title: "usePopup - Free Popup Builder for Modern Websites",
-  description: "Create engaging popups in minutes. No coding required. Boost conversions with customizable notifications, perfect timing controls, and seamless integration.",
+  title: "usePopup: free popup notifications for your website",
+  description: "Write a message, add a picture and choose when it appears on your website. Installs with two lines of HTML.",
   icons: {
     icon: [
       {
@@ -32,28 +32,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://usepopup.com",
     siteName: "usePopup",
-    title: "usePopup - Free Popup Builder for Modern Websites",
-    description: "Create engaging popups in minutes. No coding required. Free forever plan available.",
+    title: "usePopup: free popup notifications for your website",
+    description: "Write a message, add a picture and choose when it appears on your website. Installs with two lines of HTML.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "usePopup - Free Popup Builder",
+        alt: "usePopup: popup notifications for your website",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "usePopup - Free Popup Builder for Modern Websites",
-    description: "Create engaging popups in minutes. No coding required. Free forever plan available.",
-    images: ["/twitter-image.png"],
+    title: "usePopup: free popup notifications for your website",
+    description: "Write a message, add a picture and choose when it appears on your website. Installs with two lines of HTML.",
+    images: ["/og-image.png"],
     creator: "@usePopup",
-  },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
   },
   robots: {
     index: true,
@@ -68,6 +63,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0B0B0C",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -77,7 +78,6 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="mask-icon" href="/bell.svg" color="#FF6B2C" />
-        <meta name="theme-color" content="#FF6B2C" />
       </head>
       <body>
         <QueryProvider>
