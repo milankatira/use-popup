@@ -25,10 +25,10 @@ const lightColors = {
 
 const darkColors = {
   colorBackground: '#131316',
-  colorInputBackground: '#212327',
-  colorText: '#FFFFFF',
-  colorInputText: '#FFFFFF',
-  colorTextSecondary: '#9CA0AB',
+  colorInput: '#212327',
+  colorForeground: '#FFFFFF',
+  colorInputForeground: '#FFFFFF',
+  colorMutedForeground: '#9CA0AB',
   colorNeutral: '#FFFFFF',
   colorDanger: '#F87171',
 };
