@@ -1,12 +1,18 @@
-// The Go service in /server. It also answers the embed widget, so a deployment must not go out without it.
-const apiUrl = process.env.API_URL?.replace(/\/$/, '');
-if (!apiUrl && process.env.VERCEL) {
-    throw new Error('Set API_URL to the address of the Go API.');
-}
-
 const nextConfig = {
-    async rewrites() {
-        return [{ source: '/api/:path*', destination: `${apiUrl ?? 'http://localhost:8080'}/api/:path*` }];
+    // The API in src/app/api is written in Go. This needs Turbopack, the default bundler.
+    experimental: { goRoutes: true },
+    async headers() {
+        return [
+            {
+                // The embed widget calls the API from customer websites.
+                source: '/api/(.*)',
+                headers: [
+                    { key: 'Access-Control-Allow-Origin', value: '*' },
+                    { key: 'Access-Control-Allow-Methods', value: 'GET, POST, PUT, PATCH, DELETE, OPTIONS' },
+                    { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
+                ],
+            },
+        ];
     },
     images: {
         remotePatterns: [

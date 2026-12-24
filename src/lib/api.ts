@@ -51,7 +51,7 @@ export type Result<T = unknown> = { success: true; data: T } | { success: false;
 
 type Send = <T>(method: string, path: string, body?: unknown) => Promise<Result<T>>
 
-/** The Go service in /server answers these. next.config.mjs forwards /api to it. */
+/** The Go routes in src/app/api answer these. */
 function createApi(send: Send) {
   const load = async <T>(path: string) => {
     const result = await send<T>('GET', path)
