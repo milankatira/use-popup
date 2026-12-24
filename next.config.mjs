@@ -21,7 +21,11 @@ const nextConfig = {
         ];
     },
     images: {
-        domains: ['ucarecdn.com', 'https://ucarecdn.com'],
+        remotePatterns: [
+            { protocol: 'https', hostname: 'ucarecdn.com' },
+            // Newer Uploadcare uploaders return URLs on a per-project subdomain
+            { protocol: 'https', hostname: '*.ucarecd.net' },
+        ],
         formats: ['image/avif', 'image/webp'],
     },
 };
