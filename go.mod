@@ -1,11 +1,19 @@
-module github.com/milankatira/use-popup/server
+module github.com/milankatira/use-popup
 
-go 1.27.5
+go 1.27.0
+
+toolchain go1.27.5
+
+ignore (
+	// Some npm packages ship Go files.
+	./node_modules
+	// Folder names such as [id] stop go commands. Next.js compiles these files itself.
+	./src
+)
 
 require (
 	github.com/clerk/clerk-sdk-go/v2 v2.12.0
 	github.com/go-jose/go-jose/v4 v4.1.6
-	github.com/joho/godotenv v1.5.1
 	go.mongodb.org/mongo-driver/v2 v2.11.0
 )
 
