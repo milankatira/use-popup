@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "yarn install --frozen-lockfile",
+  "installCommand": "test -n \"$VERCEL_OIDC_TOKEN\" && yarn install --frozen-lockfile",
   "buildCommand": "yarn build"
 }
