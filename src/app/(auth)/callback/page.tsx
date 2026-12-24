@@ -1,31 +1,60 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createUser } from '../../../actions/userActions';
+import { LoaderCircle } from 'lucide-react';
+import { createUser } from '@/actions/userActions';
+import { Button } from '@/components/ui/button';
 
 const CallbackPage = () => {
-    const router = useRouter();
+  const router = useRouter();
+  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
 
-    useEffect(() => {
-        // Call the createUser action
-        createUser()
-            .then(() => {
-                // Redirect to dashboard after successful user creation
-                router.push('/dashboard');
-            })
-            .catch((error) => {
-                console.error("Error creating user:", error);
-                router.push('/dashboard');
-                // Handle error (e.g., show a notification)
-            });
-    }, [router]); // Add router to dependency array
+  const setUpAccount = useCallback(async () => {
+    setFailed(false);
+    try {
+      const user = await createUser();
+      // No user comes back when the session has ended.
+      router.replace(user ? '/dashboard' : '/sign-in');
+    } catch (error) {
+      console.error('Error creating user:', error);
+      setFailed(true);
+    }
+  }, [router]);
 
-    return (
-        <div className='h-screen w-screen flex items-center justify-center'>
-            <p>Processing your account...</p>
+  useEffect(() => {
+    // Strict mode runs effects twice, and the account must be created once.
+    if (started.current) return;
+    started.current = true;
+    setUpAccount();
+  }, [setUpAccount]);
+
+  return (
+    <div className="w-full max-w-[25rem] rounded-2xl border border-rule bg-surface p-8 text-center">
+      {failed ? (
+        <>
+          <div role="alert">
+            <h1 className="text-2xl font-medium tracking-[-0.02em]">We could not set up your account</h1>
+            <p className="mt-3 text-pretty leading-7 text-quiet">You are signed in, but your account was not saved. Check your connection and try again.</p>
+          </div>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Button size="lg" onClick={setUpAccount}>Try again</Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/">Go to the home page</Link>
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div role="status">
+          <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-flame motion-reduce:animate-none" aria-hidden />
+          <h1 className="mt-5 text-2xl font-medium tracking-[-0.02em]">Setting up your account</h1>
+          <p className="mt-3 text-quiet">Your dashboard opens in a moment.</p>
         </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default CallbackPage;
