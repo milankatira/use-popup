@@ -1,16 +1,17 @@
 'use client';
 
 import { SignUp } from '@clerk/nextjs';
+import { AuthForm } from '@/components/auth/AuthForm';
 
 const Page = () => {
   return (
-    <div className="flex min-h-screen">
-      <main className="flex-1 flex items-center justify-center p-4">
-        <SignUp
-          signInUrl='/sign-in'
-          fallbackRedirectUrl='/callback' forceRedirectUrl='/callback' />
-      </main>
-    </div>
+    <AuthForm>
+      <SignUp
+        signInUrl='/sign-in'
+        fallbackRedirectUrl='/callback'
+        forceRedirectUrl='/callback'
+      />
+    </AuthForm>
   );
 };
 
