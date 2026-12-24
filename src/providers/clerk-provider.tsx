@@ -67,6 +67,7 @@ export function ClerkThemeProvider({ children }: { children: React.ReactNode }) 
 
   return (
     <ClerkProvider
+      afterSignOutUrl="/"
       appearance={{
         baseTheme: isLight ? undefined : dark,
         variables: { ...shared, ...(isLight ? lightColors : darkColors) },
