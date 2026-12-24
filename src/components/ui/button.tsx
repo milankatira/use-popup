@@ -17,8 +17,8 @@ const buttonVariants = cva(
           "bg-surface text-copy shadow-[var(--lp-press)] ring-1 ring-rule hover:bg-raised dark:bg-raised dark:ring-0 dark:hover:bg-[#2C2F34]",
         secondary:
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        ghost: "text-quiet hover:bg-copy/10 hover:text-copy",
+        link: "text-flame underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
