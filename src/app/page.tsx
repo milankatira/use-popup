@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
-import localFont from 'next/font/local'
 import { Check, ChevronDown, Code, Layers, PenLine } from 'lucide-react'
 import { Dock } from '@/components/home/Dock'
 import { IdeaList, PictureRows } from '@/components/home/FeatureTiles'
@@ -10,8 +9,6 @@ import { LiveEdit } from '@/components/home/LiveEdit'
 import { MotionRoot } from '@/components/home/MotionRoot'
 import { PopupEditor } from '@/components/home/PopupEditor'
 import { Arrow, CreateLink, SignInLink, ThemeToggle, plainButton } from '@/components/home/buttons'
-
-const onest = localFont({ src: './fonts/onest-latin.woff2', weight: '100 900', display: 'swap' })
 
 const wrap = 'mx-auto w-full max-w-[1112px] px-5'
 const wideWrap = 'mx-auto w-full max-w-[1256px] px-5'
@@ -91,7 +88,7 @@ function TopLight() {
 
 export default function LandingPage() {
   return (
-    <div className={`${onest.className} landing overflow-x-clip bg-page text-base text-copy`}>
+    <div className="landing overflow-x-clip bg-page text-base text-copy">
       <MotionRoot />
       <a href="#main" className="sr-only z-50 rounded-lg bg-brand px-5 py-3 font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
