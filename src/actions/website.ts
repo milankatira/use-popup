@@ -116,11 +116,13 @@ export async function getWebsite(id: string) {
             },
         });
 
-        if (!website) throw new Error('Website not found');
         return website;
-    } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+        // P2023: the id in the URL is not a valid ObjectId, so no such website exists.
+        if (error?.code === 'P2023') return null;
         console.error('Error fetching website:', error);
-        return null;
+        throw new Error('Could not load the website');
     }
 }
 
