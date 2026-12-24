@@ -15,10 +15,10 @@ const shared = {
 
 const lightColors = {
   colorBackground: '#FFFFFF',
-  colorInputBackground: '#FFFFFF',
-  colorText: '#111114',
-  colorInputText: '#111114',
-  colorTextSecondary: '#565862',
+  colorInput: '#FFFFFF',
+  colorForeground: '#111114',
+  colorInputForeground: '#111114',
+  colorMutedForeground: '#565862',
   colorNeutral: '#111114',
   colorDanger: '#B92626',
 };
