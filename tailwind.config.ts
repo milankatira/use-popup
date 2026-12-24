@@ -24,8 +24,8 @@ export default {
   			input: 'rgb(var(--lp-field) / <alpha-value>)',
   			ring: 'rgb(var(--lp-flame) / <alpha-value>)',
   			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
+  				DEFAULT: 'rgb(var(--lp-surface) / <alpha-value>)',
+  				foreground: 'rgb(var(--lp-copy) / <alpha-value>)'
   			},
   			popover: {
   				DEFAULT: 'rgb(var(--lp-surface) / <alpha-value>)',
