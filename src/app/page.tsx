@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
-import localFont from 'next/font/local'
 import { Check, ChevronDown, Code, Layers, PenLine } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 import { Dock } from '@/components/home/Dock'
 import { IdeaList, PictureRows } from '@/components/home/FeatureTiles'
 import { HeroDashboard } from '@/components/home/HeroDashboard'
@@ -10,8 +10,6 @@ import { LiveEdit } from '@/components/home/LiveEdit'
 import { MotionRoot } from '@/components/home/MotionRoot'
 import { PopupEditor } from '@/components/home/PopupEditor'
 import { Arrow, CreateLink, SignInLink, ThemeToggle, plainButton } from '@/components/home/buttons'
-
-const onest = localFont({ src: './fonts/onest-latin.woff2', weight: '100 900', display: 'swap' })
 
 const wrap = 'mx-auto w-full max-w-[1112px] px-5'
 const wideWrap = 'mx-auto w-full max-w-[1256px] px-5'
@@ -46,18 +44,6 @@ const QUESTIONS = [
 
 const LIT_CELLS = ['left-[297px] top-[198px]', 'left-[231px] top-[264px]', 'left-[264px] top-[396px]', 'right-[297px] top-[198px]', 'right-[231px] top-[264px]', 'right-[264px] top-[396px]']
 
-function Logo() {
-  return (
-    <span className="inline-flex items-center gap-2 text-xl font-medium tracking-[-0.03em]">
-      usePopup
-      <svg viewBox="0 0 24 24" className="h-5 w-5 text-brand" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 0 1-3.46 0" fill="none" />
-      </svg>
-    </span>
-  )
-}
-
 function Pill({ children }: { children: ReactNode }) {
   return <span className="mb-4 inline-flex h-8 items-center rounded-full border border-rule bg-surface px-3 text-[13px] font-medium">{children}</span>
 }
@@ -91,7 +77,7 @@ function TopLight() {
 
 export default function LandingPage() {
   return (
-    <div className={`${onest.className} landing overflow-x-clip bg-page text-base text-copy`}>
+    <div className="landing overflow-x-clip bg-page text-base text-copy">
       <MotionRoot />
       <a href="#main" className="sr-only z-50 rounded-lg bg-brand px-5 py-3 font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content

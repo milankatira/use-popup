@@ -32,9 +32,9 @@ export async function createWebsite(data: WebsiteData) {
             data: {
                 name: data.name,
                 domain: data.domain,
-                startDelay: data.startDelay || 1200,
-                messageInterval: data.messageInterval || 2000,
-                hideAfter: data.hideAfter || 26000,
+                startDelay: data.startDelay ?? 1200,
+                messageInterval: data.messageInterval ?? 2000,
+                hideAfter: data.hideAfter ?? 26000,
                 user: {
                     connect: {
                         id: user.id,
@@ -51,7 +51,9 @@ export async function createWebsite(data: WebsiteData) {
         console.error('Error creating website:', error);
         return {
             success: false,
-            error: error?.message || 'Failed to create website',
+            error: error?.code === 'P2002'
+                ? 'This domain is already added. Use a different domain.'
+                : 'Could not add the website. Try again.',
         };
     }
 }
@@ -114,11 +116,13 @@ export async function getWebsite(id: string) {
             },
         });
 
-        if (!website) throw new Error('Website not found');
         return website;
-    } catch (error) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+        // P2023: the id in the URL is not a valid ObjectId, so no such website exists.
+        if (error?.code === 'P2023') return null;
         console.error('Error fetching website:', error);
-        return null;
+        throw new Error('Could not load the website');
     }
 }
 
