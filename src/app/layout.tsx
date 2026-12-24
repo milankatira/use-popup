@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { ClerkThemeProvider } from "@/providers/clerk-provider";
 import { QueryProvider } from "@/app/providers";
@@ -92,6 +93,7 @@ export default function RootLayout({
           >
             <ClerkThemeProvider>
               {children}
+              <Toaster />
             </ClerkThemeProvider>
           </ThemeProvider>
         </QueryProvider>
