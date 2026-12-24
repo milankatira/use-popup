@@ -80,7 +80,7 @@ export async function getPopups(websiteId: string) {
         });
     } catch (error) {
         console.error('Error fetching popups:', error);
-        return [];
+        throw new Error('Could not load popups');
     }
 }
 
