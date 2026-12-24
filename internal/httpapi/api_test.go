@@ -22,8 +22,8 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
-	"github.com/milankatira/use-popup/server/internal/httpapi"
-	"github.com/milankatira/use-popup/server/internal/store"
+	"github.com/milankatira/use-popup/internal/httpapi"
+	"github.com/milankatira/use-popup/internal/store"
 )
 
 type object = map[string]any
@@ -56,12 +56,11 @@ func setup(t *testing.T) *env {
 
 	s, err := store.Connect(uri)
 	must(t, err)
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-	defer cancel()
-	must(t, s.Ping(ctx))
-	must(t, s.EnsureIndexes(t.Context()))
 	client, err := mongo.Connect(options.Client().ApplyURI(uri))
 	must(t, err)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	must(t, client.Ping(ctx, nil))
 	t.Cleanup(func() {
 		_ = client.Database(name).Drop(context.Background())
 		_ = client.Disconnect(context.Background())
@@ -77,7 +76,29 @@ func setup(t *testing.T) *env {
 		AuthorizedParties: []string{"https://app.example.com"},
 	})
 	must(t, err)
-	return &env{t, httpapi.New(s, testAuth{clerk}), key, client.Database(name)}
+	httpapi.Use(s, testAuth{clerk})
+	return &env{t, routes(), key, client.Database(name)}
+}
+
+// routes repeats the folders in src/app/api, which only Next.js can serve.
+func routes() http.Handler {
+	mux := http.NewServeMux()
+	for pattern, handler := range map[string]http.HandlerFunc{
+		"GET /api/websites/{id}":            httpapi.PublicWebsite,
+		"PATCH /api/websites/{id}/settings": httpapi.UpdateTiming,
+		"PUT /api/me":                       httpapi.CreateUser,
+		"GET /api/me/websites":              httpapi.ListWebsites,
+		"POST /api/me/websites":             httpapi.CreateWebsite,
+		"GET /api/me/websites/{id}":         httpapi.GetWebsite,
+		"DELETE /api/me/websites/{id}":      httpapi.DeleteWebsite,
+		"GET /api/me/websites/{id}/popups":  httpapi.ListPopups,
+		"POST /api/me/websites/{id}/popups": httpapi.CreatePopup,
+		"PATCH /api/me/popups/{id}":         httpapi.UpdatePopup,
+		"DELETE /api/me/popups/{id}":        httpapi.DeletePopup,
+	} {
+		mux.HandleFunc(pattern, handler)
+	}
+	return mux
 }
 
 func must(t *testing.T, err error) {
@@ -250,14 +271,5 @@ func TestOldDocuments(t *testing.T) {
 	website := e.want(200, "", "GET", "/api/websites/"+id.Hex(), "")["website"].(object)
 	if website["startDelay"] != 1200.0 || website["hideAfter"] != 7000.0 || len(website["popups"].([]any)) != 0 {
 		t.Fatalf("website: %v", website)
-	}
-}
-
-func TestPreflight(t *testing.T) {
-	e := setup(t)
-	w := httptest.NewRecorder()
-	e.handler.ServeHTTP(w, httptest.NewRequest("OPTIONS", "/api/websites/x", nil))
-	if w.Code != 204 || w.Header().Get("Access-Control-Allow-Origin") != "*" || !strings.Contains(w.Header().Get("Access-Control-Allow-Methods"), "PATCH") {
-		t.Fatalf("got %d %v", w.Code, w.Header())
 	}
 }
