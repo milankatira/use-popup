@@ -7,7 +7,7 @@ import { useTheme } from 'next-themes';
 // Clerk calculates shades from these, so they are literal copies of the colours in globals.css.
 const shared = {
   colorPrimary: '#BF5645',
-  colorTextOnPrimaryBackground: '#FFFFFF',
+  colorPrimaryForeground: '#FFFFFF',
   fontFamily: 'inherit',
   fontSize: '0.875rem',
   borderRadius: '0.5rem',
