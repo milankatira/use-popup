@@ -4,7 +4,7 @@ import { currentUser } from '@clerk/nextjs/server'
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { websiteId: string } }
+  { params }: { params: Promise<{ websiteId: string }> }
 ) {
   try {
     const auth = await currentUser()
@@ -12,12 +12,13 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const { websiteId } = await params
     const body = await request.json()
     const { startDelay, messageInterval, hideAfter } = body
 
     const website = await prisma.website.update({
       where: {
-        id: params.websiteId,
+        id: websiteId,
         user: {
           externalId: auth.id,
         },
