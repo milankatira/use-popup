@@ -32,9 +32,9 @@ export async function createWebsite(data: WebsiteData) {
             data: {
                 name: data.name,
                 domain: data.domain,
-                startDelay: data.startDelay || 1200,
-                messageInterval: data.messageInterval || 2000,
-                hideAfter: data.hideAfter || 26000,
+                startDelay: data.startDelay ?? 1200,
+                messageInterval: data.messageInterval ?? 2000,
+                hideAfter: data.hideAfter ?? 26000,
                 user: {
                     connect: {
                         id: user.id,
