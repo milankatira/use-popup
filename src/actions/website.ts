@@ -51,7 +51,9 @@ export async function createWebsite(data: WebsiteData) {
         console.error('Error creating website:', error);
         return {
             success: false,
-            error: error?.message || 'Failed to create website',
+            error: error?.code === 'P2002'
+                ? 'This domain is already added. Use a different domain.'
+                : 'Could not add the website. Try again.',
         };
     }
 }
