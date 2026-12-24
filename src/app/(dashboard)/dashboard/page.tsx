@@ -1,48 +1,33 @@
 'use client'
-import React, { useState } from 'react'
+
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { WebsitesList } from '@/components/dashboard/WebsitesList'
 import { CreateWebsiteModal } from '@/components/modals/CreateWebsiteModal'
 import { Button } from '@/components/ui/button'
-import { PlusCircle } from 'lucide-react'
 
-const DashboardPage = () => {
-    const [isModalOpen, setIsModalOpen] = useState(false)
+export default function DashboardPage() {
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const openModal = () => setIsModalOpen(true)
 
-    return (
-        <>
-            <div className="container py-6 mx-auto">
-                <div className="flex justify-between items-start gap-6">
-                    {/* Main Content */}
-                    <div className="flex-1 max-w-2xl">
-                        <h1 className="text-3xl font-bold tracking-tight mb-4">Your Websites</h1>
-                        <p className="text-muted-foreground mb-8">
-                            Manage all your websites and popups in one place.
-                        </p>
-                        <WebsitesList />
-                    </div>
+  return (
+    <div className="mx-auto w-full max-w-[1112px] px-5 py-8 sm:py-12">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[28px] font-medium leading-tight tracking-[-0.025em] sm:text-[32px]">Websites</h1>
+          <p className="mt-1.5 text-[15px] text-quiet">Choose a website to edit its popups.</p>
+        </div>
+        <Button size="lg" onClick={openModal} className="w-full sm:w-auto">
+          <Plus aria-hidden />
+          Add website
+        </Button>
+      </div>
 
-                    {/* Right Sidebar */}
-                    <div className="w-72 sticky top-20">
-                        <div className="rounded-lg border bg-card p-6">
-                            <h3 className="font-semibold mb-4">Quick Actions</h3>
-                            <Button
-                                onClick={() => setIsModalOpen(true)}
-                                className="w-full gap-2"
-                            >
-                                <PlusCircle className="w-4 h-4" />
-                                Add New Website
-                            </Button>
-                        </div>
-                    </div>
-                </div>
+      <div className="mt-8">
+        <WebsitesList onAddWebsite={openModal} />
+      </div>
 
-                <CreateWebsiteModal
-                    isOpen={isModalOpen}
-                    onClose={() => setIsModalOpen(false)}
-                />
-            </div>
-        </>
-    )
+      <CreateWebsiteModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+    </div>
+  )
 }
-
-export default DashboardPage
