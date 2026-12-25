@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { WIDGET_PATH } from '@/lib/widget';
 
 const publicRoutes = createRouteMatcher([
   '/',
@@ -17,6 +18,8 @@ const publicRoutes = createRouteMatcher([
   '/landing/(.*)',
   '/bell.svg',
   '/og-image.png',
+  // Customers' websites load this without signing in
+  WIDGET_PATH,
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
