@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { WIDGET_URL } from '@/lib/widget'
 
 interface InstallScriptDialogProps {
   isOpen: boolean
@@ -10,7 +11,6 @@ interface InstallScriptDialogProps {
   websiteId: string
 }
 
-const WIDGET_URL = 'https://use-popup-widgets.vercel.app/widget.umd.js'
 const STEPS = [
   'Copy the code.',
   <>Paste it into your website’s HTML, just before the closing <code className="whitespace-nowrap font-mono text-[13px] text-copy">{'</body>'}</code> tag.</>,
