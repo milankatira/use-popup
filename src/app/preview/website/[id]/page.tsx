@@ -4,11 +4,10 @@ import { createElement, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
+import { WIDGET_PATH } from '@/lib/widget';
 
 const WIDGET_TAG = 'use-popup-widget';
-const WIDGET_SCRIPT = 'https://use-popup-widgets.vercel.app/widget.umd.js';
 
 /** Loads the widget script once per tab, because running it twice throws. Returns true when it fails. */
 function useWidgetScript(attempt: number) {
@@ -18,10 +17,11 @@ function useWidgetScript(attempt: number) {
     setFailed(false);
     if (customElements.get(WIDGET_TAG)) return;
 
-    let script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SCRIPT}"]`);
+    // Same domain as this page, so the preview uses this build's widget and API.
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_PATH}"]`);
     if (!script) {
       const created = document.createElement('script');
-      created.src = WIDGET_SCRIPT;
+      created.src = WIDGET_PATH;
       created.async = true;
       // A failed script never loads again, so take it out even if this page has closed.
       created.onerror = () => created.remove();
@@ -36,25 +36,6 @@ function useWidgetScript(attempt: number) {
   }, [attempt]);
 
   return failed;
-}
-
-/** The widget puts its own "dark" class on <html>. This puts the chosen theme back. */
-function useKeepTheme() {
-  const { resolvedTheme } = useTheme();
-
-  useEffect(() => {
-    if (resolvedTheme !== 'light' && resolvedTheme !== 'dark') return;
-    const root = document.documentElement;
-    const restore = () => {
-      if (root.classList.contains(resolvedTheme)) return;
-      root.classList.remove('light', 'dark');
-      root.classList.add(resolvedTheme);
-    };
-    restore();
-    const observer = new MutationObserver(restore);
-    observer.observe(root, { attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, [resolvedTheme]);
 }
 
 /** Stands in for the customer's website. */
@@ -92,7 +73,6 @@ export default function PreviewPage() {
   const { id } = useParams<{ id: string }>();
   const [attempt, setAttempt] = useState(0);
   const failed = useWidgetScript(attempt);
-  useKeepTheme();
 
   return (
     <div className="flex h-dvh flex-col bg-page text-copy">
