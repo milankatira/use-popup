@@ -4,26 +4,25 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LoaderCircle } from 'lucide-react';
+import { createUser } from '@/actions/userActions';
 import { Button } from '@/components/ui/button';
-import { useApi } from '@/lib/api';
 
 const CallbackPage = () => {
   const router = useRouter();
-  const { createUser } = useApi();
   const started = useRef(false);
   const [failed, setFailed] = useState(false);
 
   const setUpAccount = useCallback(async () => {
     setFailed(false);
     try {
-      const hasAccount = await createUser();
-      // There is no account to set up when the session has ended.
-      router.replace(hasAccount ? '/dashboard' : '/sign-in');
+      const user = await createUser();
+      // No user comes back when the session has ended.
+      router.replace(user ? '/dashboard' : '/sign-in');
     } catch (error) {
       console.error('Error creating user:', error);
       setFailed(true);
     }
-  }, [createUser, router]);
+  }, [router]);
 
   useEffect(() => {
     // Strict mode runs effects twice, and the account must be created once.
