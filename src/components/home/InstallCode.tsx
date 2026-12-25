@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
+import { WIDGET_URL } from '@/lib/widget'
 
 const SNIPPET = `<use-popup-widget project-id="your-project-id"></use-popup-widget>
-<script src="https://use-popup-widgets.vercel.app/widget.umd.js"></script>`
+<script src="${WIDGET_URL}"></script>`
 
 export function InstallCode() {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -35,7 +36,7 @@ export function InstallCode() {
       </div>
       <pre className="whitespace-pre-wrap p-5 font-mono text-[15px] leading-7 [overflow-wrap:anywhere] sm:p-6">
         <code>
-          {'<use-popup-widget project-id="'}<span className="text-flame">your-project-id</span>{'"></use-popup-widget>\n<script src="'}<span className="text-flame">https://use-popup-widgets.vercel.app/widget.umd.js</span>{'"></script>'}
+          {'<use-popup-widget project-id="'}<span className="text-flame">your-project-id</span>{'"></use-popup-widget>\n<script src="'}<span className="text-flame">{WIDGET_URL}</span>{'"></script>'}
         </code>
       </pre>
     </div>

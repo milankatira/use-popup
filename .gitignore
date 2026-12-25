@@ -20,6 +20,9 @@
 # production
 /build
 
+# built from widget/
+/public/widget.umd.js
+
 # misc
 .DS_Store
 *.pem

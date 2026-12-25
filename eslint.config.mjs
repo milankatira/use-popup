@@ -12,7 +12,8 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // widget.umd.js is built from widget/.
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "public/widget.umd.js"]),
 ]);
 
 export default eslintConfig;

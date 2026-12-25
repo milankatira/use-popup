@@ -1,0 +1,4 @@
+/* Only the classes used in widget/ end up in the script. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
