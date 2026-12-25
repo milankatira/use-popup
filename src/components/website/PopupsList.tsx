@@ -1,13 +1,14 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import type { Popup } from '@prisma/client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Image as ImageIcon, MoreVertical, Pencil, RotateCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { deletePopup, getPopups, updatePopup } from '@/actions/popup'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { type Popup, useApi } from '@/lib/api'
 import { formatRelativeTime } from '@/lib/utils'
 import { PopupFormDialog } from './PopupFormDialog'
 
@@ -21,7 +22,6 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const container = useRef<HTMLDivElement>(null)
   const queryClient = useQueryClient()
-  const { deletePopup, getPopups, updatePopup } = useApi()
   const queryKey = ['popups', websiteId]
 
   const { data: popups, isPending, isError, refetch } = useQuery({
@@ -165,7 +165,7 @@ export function PopupsList({ websiteId }: { websiteId: string }) {
             imageUrl: selected.imageUrl ?? '',
             timeAgo: selected.timeAgo,
           }}
-          // An empty imageUrl has to be sent as '': the API keeps the old picture when the field is missing.
+          // An empty imageUrl has to be sent as '': Prisma skips undefined and would keep the old picture.
           save={(values) => updatePopup(selected.id, values)}
           onSaved={() => {
             queryClient.invalidateQueries({ queryKey })
